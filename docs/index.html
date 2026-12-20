@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-delivery="source">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f2" />
+    <meta
+      name="description"
+      content="Explore an independent, bilingual Wear OS app for Dots. Try a voice note without a microphone, an account or a watch."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Dots on Wear OS · WearDots</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="demo.css" />
+    <script defer src="demo.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div class="brand"><img src="mark.svg" width="40" height="40" alt="" />WearDots</div>
+        <nav>
+          <div class="languages" role="group" aria-label="Language / Idioma">
+            <button lang="en" id="en" aria-pressed="true">EN</button>
+            <span aria-hidden="true">/</span>
+            <button lang="es" id="es" aria-pressed="false">ES</button>
+          </div>
+          <a id="source" href="../README.md"
+            ><span data-t="source">Source code</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+        </nav>
+      </header>
+      <main>
+        <section class="intro" aria-labelledby="title">
+          <p class="by">
+            <span class="bead"></span><span data-t="by">A watch experiment by @takove</span>
+          </p>
+          <h1 id="title">Dots <em data-t="on">on</em><br />Wear OS</h1>
+          <p class="story" data-t="story">
+            I wanted to talk to my dot from my Galaxy Watch4. So I built this.
+          </p>
+          <div class="actions">
+            <button class="try" id="try"><span data-t="try">Try a voice note</span></button>
+            <button class="install" id="install">
+              <span data-t="install">Install on a watch</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v13m-6-6 6 6 6-6M4 20h16" />
+              </svg>
+            </button>
+          </div>
+          <p class="disclosure" data-t="disclosure">Silent demo. No microphone or sign-in.</p>
+        </section>
+        <section class="preview" aria-label="WearDots" aria-describedby="hint">
+          <div class="stage">
+            <div class="print" aria-hidden="true"></div>
+            <div class="unit">
+              <div aria-hidden="true" class="hardware">
+                <div class="strap"></div>
+                <div class="lugs"></div>
+                <div class="key top"></div>
+                <div class="key bottom"></div>
+                <div class="bezel"></div>
+              </div>
+              <div class="face" id="face" role="group" tabindex="-1"></div>
+            </div>
+          </div>
+          <div class="help">
+            <span id="hint" role="status" aria-live="polite" aria-atomic="true"></span>
+            <button id="chat" hidden>
+              <span></span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
+            </button>
+            <button id="reset">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6" /></svg
+              ><span data-t="reset">Reset</span>
+            </button>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <span data-t="independent">Independent project. No affiliation with OpenAI or Google.</span>
+        <button id="features">
+          <span data-t="included">What's in the APK?</span> <b aria-hidden="true">+</b>
+        </button>
+      </footer>
+    </div>
+    <dialog id="guide" aria-labelledby="modalTitle">
+      <div class="guide-top">
+        <span class="edition">WearDots &nbsp; · &nbsp; 0.1.0</span>
+        <button class="close" id="close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
+        </button>
+      </div>
+      <h2 id="modalTitle"></h2>
+      <div id="instructions"></div>
+      <a id="apk" class="try" href="../README.md"></a>
+      <button class="more" id="flip"></button>
+    </dialog>
+    <noscript
+      ><p>
+        Enable JavaScript for the interactive preview. <a href="../README.md">Read the guide</a>.
+      </p></noscript
+    >
+  </body>
+</html>

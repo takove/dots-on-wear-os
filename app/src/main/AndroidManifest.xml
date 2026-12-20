@@ -1,0 +1,29 @@
+<manifest xmlns:tools="http://schemas.android.com/tools" xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.hardware.type.watch" android:required="true"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+    </queries>
+    <application android:label="WearDots" android:localeConfig="@xml/locales_config" android:allowBackup="false"
+        android:icon="@drawable/wrist" android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction"
+        tools:targetApi="33"
+        android:enableOnBackInvokedCallback="false" android:supportsRtl="true">
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="true"/>
+        <!-- Preserve drafts across system permission prompts. FLAG_SECURE protects recents. -->
+        <activity android:name=".WristActivity" android:exported="true" android:launchMode="singleTask"
+            tools:ignore="WearRecents" android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".ReplyService" android:exported="false" android:foregroundServiceType="shortService"/>
+        <provider android:name=".PairProvider" android:authorities="${applicationId}.setup"
+            android:exported="true" android:permission="android.permission.DUMP" android:grantUriPermissions="false"/>
+    </application>
+</manifest>
