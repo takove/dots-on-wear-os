@@ -211,11 +211,16 @@ public class WatchChecks extends Instrumentation {
       tap(say("Settings. On watch", "Ajustes. En el reloj"));
       await(say("Connect my dot", "Conectar mi dot"));
       snap("settings");
+      ActivityMonitor monitor = addMonitor(ConnectActivity.class.getName(), null, false);
       tap(say("Connect my dot", "Conectar mi dot"));
-      require(PairProvider.available(), "Setup window");
-      tap(say("Cancel", "Cancelar"));
+      ConnectActivity connect = (ConnectActivity) waitForMonitorWithTimeout(monitor, 3000);
+      removeMonitor(monitor);
+      require(connect != null, "Shared setup screen");
+      until("Setup window", () -> PairProvider.available() && connect.hasWindowFocus());
+      runOnMainSync(() -> find(connect.face, say("Cancel", "Cancelar")).performClick());
       require(!PairProvider.available() && !WristLink.paired(a), "Setup closed");
-      back();
+      runOnMainSync(connect::finish);
+      until("Returned to notes", a::hasWindowFocus);
       await(home);
       for (int i = 0; i < 14; i++) db.create("Item " + i, null, 0, false);
       require(db.list(null).size() == 12, "Storage cap");
@@ -282,8 +287,11 @@ public class WatchChecks extends Instrumentation {
       }
       require(
           !WristLink.paired(a) && !WristLink.speechEnabled(a), "No credentials after disconnect");
-      new WireCheck().check(a);
+      String link = new WireCheck().check(a);
       require(!WristLink.paired(a), "Offline transport and cleanup");
+      runOnMainSync(a::finish);
+      waitForIdleSync();
+      checks += new CompanionChecks(this).exercise(link);
       result.putInt("checks", checks);
       result.putString("screens", "home,reader,review,inbox,detail,saved,settings,keyboard");
       finish(Activity.RESULT_OK, result);

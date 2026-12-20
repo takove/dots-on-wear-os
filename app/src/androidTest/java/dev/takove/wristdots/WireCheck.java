@@ -15,6 +15,7 @@ import org.json.JSONObject;
  * APK contains neither this transport nor a default server.
  */
 final class WireCheck {
+  static volatile boolean subscribed = true;
   private static final String HOST = "example.sandbox.chatgpt.site";
   private static final String TEXT = "¿Vienes? Meet me at 5 / Bogotá ⌚";
   private final List<String> requests = new ArrayList<>();
@@ -93,7 +94,8 @@ final class WireCheck {
         }
         String operation = p.getString("action");
         JSONObject reply = new JSONObject();
-        if (operation.equals("status")) reply.put("state", "ready").put("audio", true);
+        if (operation.equals("status"))
+          reply.put("state", subscribed ? "ready" : "unlinked").put("audio", true);
         else {
           reply.put(
               "request_id", wrongId ? UUID.randomUUID().toString() : p.getString("request_id"));
@@ -107,7 +109,7 @@ final class WireCheck {
     }
   }
 
-  void check(Context c) throws Exception {
+  String check(Context c) throws Exception {
     if (WristLink.paired(c) || !c.getPackageName().endsWith(".dev")) throw new AssertionError();
     URL.setURLStreamHandlerFactory(
         scheme -> {
@@ -164,6 +166,8 @@ final class WireCheck {
       }
     } finally {
       WristLink.disconnect(c);
+      wrongId = false;
     }
+    return profile;
   }
 }

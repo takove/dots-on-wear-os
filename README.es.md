@@ -1,50 +1,57 @@
 # Dots en Wear OS
 
-Quería hablar con mi dot desde mi Galaxy Watch4, así que hice **WearDots**. Puedes grabar notas sin conexión, leer respuestas en español e inglés y conectar tu propio dot mediante un sitio privado.
+Quería hablar con mi dot desde el Galaxy Watch4 con la computadora apagada. Ya puedo mandarle una nota de voz, bajar la muñeca y tocar la respuesta para escucharla en inglés o en español. Para las llamadas en vivo todavía necesito la Mac.
 
-**[Probar la demo](https://takove.github.io/dots-on-wear-os/?lang=es)** · [APK y sumas de verificación](https://github.com/takove/dots-on-wear-os/releases/tag/v0.1.0) · [Instalar](#instalar-en-el-reloj) · [Conectar tu dot](relay/README.es.md) · [English](README.md)
+**[Probar la demo](https://takove.github.io/dots-on-wear-os/?lang=es)** · [Descargar el kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.2.0/Dots-on-Wear-OS-0.2.0.zip) · [APK y verificación](https://github.com/takove/dots-on-wear-os/releases/tag/v0.2.0) · [English](README.md)
 
 <p>
-  <img src="docs/screens/es-home.png" width="215" alt="Inicio de WearDots con el teclado, el micrófono y la bandeja">
-  <img src="docs/screens/es-review.png" width="215" alt="Revisar una nota de voz antes de guardarla">
-  <img src="docs/screens/es-reader.png" width="215" alt="Ejemplo de una respuesta en inglés y español">
+  <img src="docs/screens/es-home.png" width="22%" alt="Inicio con el personaje Lime">
+  <img src="docs/screens/es-voice.png" width="22%" alt="Controles para escuchar, borrar y enviar un audio">
+  <img src="docs/screens/es-chat.png" width="22%" alt="Conversación de ejemplo sobre un café">
+  <img src="docs/screens/es-looks.png" width="22%" alt="Los siete diseños disponibles en el reloj">
 </p>
 
-Las capturas son de la app para Android en un emulador redondo. La grabación se hizo con una señal de prueba y la respuesta es de ejemplo.
+Capturas del emulador de Wear OS con mensajes y audio de prueba. La demo web es silenciosa y no pide acceso a tu micrófono ni a tu cuenta.
 
-## Probar sin reloj
+## Con Codex
 
-[Abre la demo](https://takove.github.io/dots-on-wear-os/?lang=es) y toca **Ver una conversación** para seguir un intercambio de ejemplo. Para probar una nota local, toca el micrófono, detén la animación, pulsa ✓ y abre la bandeja. Toca el personaje para ver la lectura bilingüe. La demo es silenciosa. No accede al micrófono ni envía mensajes. Si recargas la página, se borra lo que escribiste.
+En la [demo](https://takove.github.io/dots-on-wear-os/?lang=es), elige una cara, toca **Usar Codex** y marca qué te interesa. Pega la instrucción en Codex en la computadora que usarás para vincular el reloj. También puedes copiar esto.
 
-También puedes [descargar el paquete completo](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/Dots-on-Wear-OS-0.1.0.zip), descomprimirlo y abrir `Demo.html` sin conexión. Incluye el APK, el código fuente y las guías de configuración.
+> Configura WearDots en mi reloj desde https://github.com/takove/dots-on-wear-os/tree/v0.2.0. Lee AGENTS.md y SETUP.md y ejecuta python3 setup.py doctor --json. Usa el instalador incluido y adáptalo a mis dispositivos. Quiero mandar mensajes y notas de voz con la computadora apagada. No me pidas contraseñas ni códigos por chat. Consúltame antes de crear un sitio privado, cambiar el audio o enviar algo. Comprueba qué funciona y dime si falta algo que solo yo pueda hacer.
 
-## Instalar en el reloj
+## Qué necesitas
 
-Necesitas Wear OS 3 o posterior, una computadora y [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools?hl=es-419).
+| Para qué | Qué hace falta |
+| --- | --- |
+| Guardar y reproducir hasta 12 notas de texto o de voz | Solo la app. Las notas locales se quedan en el reloj. |
+| Chatear con la computadora apagada | Internet en el reloj y un [sitio privado de ChatGPT](relay/README.es.md) con un plugin al que se pueda suscribir tu dot. |
+| Enviar el audio original | Activar la opción de voz del sitio. Admite inglés y español, hasta 20 segundos por nota. Puedes escucharla antes de enviarla. |
+| Ver el chat reciente de ChatGPT y responder ahí | El [puente para Mac](mac/README.md#en-español), una pestaña de Chrome con tu dot y la misma red Wi-Fi. |
+| Llamar | La Mac activa con el puente configurado para llamadas, el botón de llamada disponible, BlackHole 2ch y SwitchAudioSource. |
+| Usar la esfera | Wear OS 4 o posterior. Actívala desde el selector de esferas. |
 
-1. Descarga [WearDots-0.1.0.apk](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/WearDots-0.1.0.apk) y [SHA256SUMS](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/SHA256SUMS) de la [misma versión](https://github.com/takove/dots-on-wear-os/releases/tag/v0.1.0). Comprueba que el SHA-256 del APK coincida antes de instalarlo. En macOS usa `shasum -a 256 WearDots-0.1.0.apk`. En Linux usa `sha256sum WearDots-0.1.0.apk`. En Windows usa `Get-FileHash .\WearDots-0.1.0.apk`.
-2. En una red de confianza, activa la [depuración inalámbrica en el reloj](https://developer.android.com/training/wearables/get-started/debugging?hl=es-419). Si hace falta, toca **Vincular nuevo dispositivo**, ejecuta `adb pair IP:PUERTO_DE_VINCULACION` y escribe el código cuando ADB lo pida. Vuelve a la pantalla anterior para ver el puerto de conexión.
-3. Cambia los datos en mayúsculas por los del reloj. Usa el identificador que aparece en `adb devices -l` y confirma que la lista de funciones contiene `android.hardware.type.watch` antes de instalar el APK.
+**Reloj y ChatGPT tienen historiales separados.** Toca la hora dentro del chat para elegir. Reloj usa tu plugin privado. ChatGPT muestra los mensajes recientes de la pestaña elegida en Chrome. Cambiar el aspecto del personaje no cambia el destinatario.
 
-```sh
-adb connect IP:PUERTO_DE_CONEXION
-adb devices -l
-adb -s SERIAL shell pm list features
-adb -s SERIAL install -r WearDots-0.1.0.apk
-```
+## Instalación manual
 
-4. Abre **WearDots**. Cuando termines la configuración, desactiva la depuración inalámbrica.
+1. Necesitas Wear OS 3 o posterior y Python 3.10 o posterior. Conecta el reloj y la computadora a la misma red de confianza. [Descarga el kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.2.0/Dots-on-Wear-OS-0.2.0.zip), descomprímelo y abre una terminal en la carpeta que contiene `setup.py`.
+2. En el reloj, abre **Ajustes → Acerca del reloj → Información de software**. Si aún no aparecen las opciones de desarrollador, toca varias veces la versión del software. En otros modelos se llama número de compilación.
+3. En **Opciones de desarrollador**, activa la depuración ADB y la inalámbrica. Toca **Vincular nuevo dispositivo**. Deja esa pantalla abierta.
+4. Ejecuta `python3 setup.py start`. En Windows usa `py -3 setup.py start`. Si falta ADB, el programa te ofrece las herramientas oficiales de Android y te muestra la licencia. Ingresa el código temporal solo en tu terminal. El puerto de vinculación y el de conexión suelen ser distintos.
+5. Confirma el reloj correcto. Si ya usas la versión 0.1.0, instala encima para conservar las notas. El comando verifica la app y la esfera compatible. Puedes elegir la esfera después.
+6. Para enviar mensajes sin la Mac, sigue la [guía del sitio privado](relay/README.es.md). Para ver tu chat reciente o llamar, sigue la [guía de la Mac](mac/README.md#en-español). Puedes usar las dos opciones.
+7. Al terminar, desactiva la depuración inalámbrica y ADB si los activaste para esto.
 
-## Qué puedes hacer
+Si ya estás conectado por ADB, `python3 setup.py doctor` muestra el estado. Puedes personalizar con `python3 setup.py personalize --name Luna --look nova --language auto` y confirmar en el reloj. El nombre es local. Elige entre `lime`, `pearl`, `tide`, `bloom`, `ember`, `nova` y `pip`.
 
-- **Sin cuenta** puedes escribir, grabar hasta 20 segundos, escuchar la grabación, guardarla o borrarla. La app conserva hasta 12 notas en el reloj.
-- **Con las voces instaladas** puedes escuchar texto en español e inglés. Toca el encabezado de la lectura para cambiar el idioma. La voz es la del lector del reloj.
-- **Con tu propio dot** puedes enviar texto y recibir respuestas. Necesitas [configurar un sitio privado](relay/README.es.md) una vez. Después, puedes apagar la computadora. Para enviar el audio original, tu sitio necesita la opción experimental de voz.
+## En la muñeca
 
-La opción **Guardar aquí** nunca envía una nota. Si eliges **Enviar a mi dot**, el reloj busca la respuesta durante 90 segundos. Puedes permitir un aviso sin vista previa o abrir el mensaje pendiente y actualizarlo más tarde.
+- Mantén pulsado el personaje o desliza hacia arriba para cambiar de diseño. Tócalo para conectar tu dot o abrir el chat.
+- En Reloj con audio, toca el micrófono para grabar. Mantenlo pulsado para dictar texto. Puedes invertir los gestos en Ajustes.
+- Toca una respuesta para leerla o escucharla. **Oír respuesta** usa una voz instalada en el reloj. **Sonido y avisos** permite ajustar el volumen y activar el modo noche durante una hora.
+- Con los avisos activos, el reloj busca la respuesta durante 90 segundos. Mantén pulsada la hora en el chat para actualizar. Si ves **Sin confirmar**, revisa antes de volver a enviar.
+- El teléfono abre los controles de llamada. Pulsa el botón verde para llamar. Ajusta el volumen con el altavoz o el bisel giratorio si tu reloj lo admite.
 
-Esta versión de prueba no incluye llamadas en vivo ni sincroniza el historial de ChatGPT. No contiene la cuenta del autor. Las pruebas se hicieron en un emulador con el canal de mensajes simulado. Falta confirmar el uso con otra cuenta real y el altavoz de un reloj físico.
+WearDots es un proyecto independiente en pruebas, con ilustraciones propias. Cada persona usa su cuenta y su conexión. El acceso a Sites, plugins y llamadas depende de la cuenta. El puente puede dejar de funcionar si cambia la web.
 
-Para compilar la aplicación, consulta las [instrucciones de desarrollo](README.md#build-and-test). Si encuentras un problema, comparte el modelo, la versión de Wear OS, el idioma y el paso que falló. Evita incluir mensajes, grabaciones, direcciones privadas o códigos.
-
-Proyecto independiente, sin afiliación con OpenAI, Google ni Samsung.
+[Instalación detallada en inglés](SETUP.md) · [Privacidad](SECURITY.md) · [Pruebas](DEVELOPMENT.md) · [Créditos](THIRD_PARTY.md) · [Licencia MIT](LICENSE)

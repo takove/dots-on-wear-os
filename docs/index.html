@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f8f7f2" />
     <meta
       name="description"
-      content="Explore an independent, bilingual Wear OS app for Dots. Try a voice note without a microphone, an account or a watch."
+      content="Explore an independent, bilingual Wear OS app for Dots. Preview a conversation, a voice note or a call. Set up your own dot with Codex."
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -21,14 +21,14 @@
     <meta property="og:image" content="https://takove.github.io/dots-on-wear-os/preview.png" />
     <meta property="og:image:width" content="1440" />
     <meta property="og:image:height" content="900" />
-    <meta property="og:image:alt" content="WearDots on a round watch with a lime pixel character, keyboard, microphone and inbox." />
+    <meta property="og:image:alt" content="WearDots on a round watch with a lime character and the chat, microphone and call controls." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Dots on Wear OS · WearDots" />
     <meta name="twitter:description" content="Try the watch demo in English or Spanish. No account or microphone needed." />
     <meta name="twitter:image" content="https://takove.github.io/dots-on-wear-os/preview.png" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="demo.css" />
-    <script defer src="demo.js?v=0.1.0-1"></script>
+    <link rel="stylesheet" href="demo.css?v=0.2.0" />
+    <script defer src="demo.js?v=0.2.0"></script>
   </head>
   <body>
     <div class="page">
@@ -48,24 +48,27 @@
       </header>
       <main>
         <section class="intro" aria-labelledby="title">
-          <p class="by">
-            <span class="bead"></span><span data-t="by">A watch experiment by @takove</span>
-          </p>
-          <h1 id="title">Dots <em data-t="on">on</em><br />Wear OS</h1>
-          <p class="story" data-t="story">
-            I wanted to talk to my dot from my Galaxy Watch4. So I built this.
-          </p>
-          <div class="actions">
-            <button class="try" id="try"><span data-t="try">Try a voice note</span></button>
-            <button class="install" id="install">
-              <span data-t="install">Install on a watch</span
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3v13m-6-6 6 6 6-6M4 20h16" />
-              </svg>
-            </button>
+          <div class="words">
+            <p class="by"><span class="bead"></span><span data-t="by">A watch experiment by @takove</span></p>
+            <h1 id="title">Dots <em data-t="on">on</em><br />Wear OS</h1>
+            <p class="story" data-t="story">I wanted to talk to my dot from my Galaxy Watch4. So I built this.</p>
           </div>
-          <p class="disclosure" data-t="disclosure">Silent demo. No microphone or sign-in.</p>
+          <div class="choices">
+            <div id="looks" role="group" aria-label="Choose a look"></div>
+            <div class="actions">
+              <button class="try" id="install">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
+                <span data-t="install">Set up with Codex</span>
+              </button>
+              <a class="install" id="kit" href="https://github.com/takove/dots-on-wear-os/releases/download/v0.2.0/Dots-on-Wear-OS-0.2.0.zip">
+                <span data-t="download">Download kit</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 20h16"/></svg>
+              </a>
+            </div>
+            <p class="disclosure" data-t="scope">Wear OS 3+ · Private Site for messages · Mac for calls</p>
+          </div>
         </section>
+
         <section class="preview" aria-label="WearDots" aria-describedby="hint">
           <div class="stage">
             <div class="print" aria-hidden="true"></div>
@@ -80,36 +83,41 @@
               <div class="face" id="face" role="group" tabindex="-1"></div>
             </div>
           </div>
-          <div class="help">
-            <span id="hint" role="status" aria-live="polite" aria-atomic="true"></span>
-            <button id="chat" hidden>
-              <span></span
-              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
-            </button>
-            <button id="reset">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6" /></svg
-              ><span data-t="reset">Reset</span>
-            </button>
+          <div class="demo-controls">
+            <div class="help">
+              <div id="shortcuts">
+                <button id="chat"></button>
+                <button id="mic"></button>
+                <button id="call"></button>
+              </div>
+              <button class="next" id="try" hidden></button>
+              <button id="reset">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.4 8.4 0 1 1 1.6 7M4 4v6h6"/></svg>
+                <span data-t="reset">Reset</span>
+              </button>
+            </div>
+            <p id="hint" role="status" aria-live="polite" aria-atomic="true"></p>
           </div>
         </section>
       </main>
+
       <footer>
         <span data-t="independent">Independent project. No affiliation with OpenAI or Google.</span>
         <button id="features">
-          <span data-t="included">What's in the APK?</span> <b aria-hidden="true">+</b>
+          <span data-t="included">What works on the watch?</span> <b aria-hidden="true">+</b>
         </button>
       </footer>
     </div>
     <dialog id="guide" aria-labelledby="modalTitle">
       <div class="guide-top">
-        <span class="edition">WearDots &nbsp; · &nbsp; 0.1.0</span>
+        <span class="edition">WearDots &nbsp; · &nbsp; 0.2.0</span>
         <button class="close" id="close" aria-label="Close">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
         </button>
       </div>
       <h2 id="modalTitle"></h2>
       <div id="instructions"></div>
-      <a id="apk" class="try" href="https://github.com/takove/dots-on-wear-os"></a>
+      <div id="guide-actions"></div>
       <button class="more" id="flip"></button>
     </dialog>
     <noscript

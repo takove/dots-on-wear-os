@@ -1,74 +1,49 @@
-# Connect your own dot
+# Message your dot with the computer off
 
-[Español](README.es.md) · [Back to the watch app](../README.md)
+[Español](README.es.md) · [Watch installation](../SETUP.md) · [Instructions for Codex](CODEX.md)
 
-**You can try the watch app without doing any of this.** This is an experimental setup for one person, one private ChatGPT Site, one watch and one dot. There is no shared relay. A computer is needed for setup. It can be off when you send a message.
+Your watch sends messages to a private ChatGPT Site in **your account**. Your dot subscribes to that Site. Once paired, the watch only needs Internet access. This route gets its own conversation. For your existing ChatGPT thread or calls, use the [Mac option](../mac/README.md).
 
-You need access to [Dots](https://learn.chatgpt.com/docs/dots/channels), Sites with a private plugin, [MCP event subscriptions](https://developers.openai.com/plugins/build/mcp-events), an owner-only Site origin under `chatgpt.site` and a service token for that Site. Availability varies. If any capability is unavailable, leave the app in local mode. Do not open up your Site, copy a browser session or use an OpenAI API key as a substitute.
+## Set it up with Codex
 
-## 1. Prepare the files locally
+After installing the watch app, open the release folder in Codex on the same computer. Copy the following request. Delete the voice-note sentence if you prefer text only.
 
-Use Python 3.10+ and Node.js 24.12+ from the source root. Choose a new directory outside the repository. These commands never deploy anything.
+> Connect my watch to my own dot with my computer off. Follow AGENTS.md and relay/CODEX.md. Check that my account supports a private Site, an owner-only plugin, events and a service token first. Include English and Spanish voice notes. Ask before creating the Site or a token. Keep credentials out of chat and source. Show me which address to verify on my watch, give me the one message to send to my dot and check the connection afterward.
 
-```sh
-python3 relay/prepare.py ../weardots-private
-(cd ../weardots-private && node --test tests/*.test.mjs)
-```
+Codex can run the installer and prepare the Site. You approve the private deployment, compare the Site address on the watch, connect the plugin and send the subscription request to your own dot. Never send your password, session cookie, pairing code or Site secrets to any chat.
 
-This default build sends text. Recording and playing a voice note still work locally. If you want to send a recording as well, read the [speech notes](speech/README.md), install Zig 0.15.2, and use a different output directory.
+You need a [dot](https://learn.chatgpt.com/docs/dots/channels) that can receive [plugin events](https://developers.openai.com/plugins/build/mcp-events), private Sites with an owner-only plugin and a Site service token. Access varies by account. If an option is missing, you can still use local notes and the independent Mac connection. Keep the relay private even for testing.
 
-```sh
-python3 relay/prepare.py ../weardots-voice --speech
-(cd ../weardots-voice && node --test tests/*.test.mjs)
-```
+## What happens during setup
 
-The speech build downloads pinned Oído sources and models, verifies their hashes and compiles WebAssembly. The assets belong in your own private Site. Keep the output directory out of Git.
+1. **Prepare your Site.** Use the installed Sites workflow to create one empty, owner-only Vinext project outside the release directory. Keep its assigned project ID and install its dependencies. Run one of the commands below from the release root. Use Python 3.10+ and Node.js 24.12+. The speech build also needs Git and enough space for [Oído](speech/README.md). The installer runs the tests and checks the starter before applying the files. It never deploys by itself.
 
-## 2. Set up one private Site
+   ```sh
+   # Text and system dictation
+   python3 setup.py site ../my-watch-site --starter
 
-Start with a **new, empty, owner-only** ChatGPT Site using the supported Sites workflow in your account. The generated directory is an overlay. It contains neither a project identity nor credentials. Give the Sites assistant access to the overlay locally. You can use this prompt.
+   # Or include original voice notes in English and Spanish
+   python3 setup.py site ../my-watch-site --starter --speech --get-zig
+   ```
 
-> Set up a new private ChatGPT Site for my WearDots watch. Keep access restricted to me alone. Use the supplied overlay and retain the starter's tooling and project ID. Enable MCP, a D1 database bound as DB, and the supplied SQL migration. Use worker/index.ts as the Worker entry. Copy db/schema.ts and the drizzle directory. If the overlay includes public/oido and worker/voice.wasm, serve those weights through the Site's ASSETS binding and import the WASM module. Keep the Site owner-only. Never display secrets, put them in files, or send them in chat. Stop if private access or the required service token is unavailable. Verify the build, migration, MCP tools and access before connecting anything.
+   Replace `../my-watch-site` with the actual new starter directory. For a standalone local build, omit `--starter` and use a new, unused output path. You can run the tests with no Site, credentials or watch.
 
-For a manual setup in the Sites workspace, keep the generated project ID, build scripts and package files. Merge `"d1": "DB"` and `"capabilities": ["mcp"]` into the existing hosting configuration. Use only the overlay's `worker/`, `db/schema.ts`, `drizzle/` and optional `public/oido/` files. The overlay's package.json and tests are for local checks. Apply the migration once to the empty database using the starter's migration workflow.
+2. **Configure and deploy privately.** The helper supplies the Worker, database schema, migration, plugin tools and optional speech engine. Follow [the handoff guide](CODEX.md) for the two separate Site secrets and a private deployment. Check the owner-only gate, database and plugin connection. The plugin has `watch_status` and `reply_to_watch`. With speech it also has `read_watch_audio`. There is no separate API key.
 
-Provision two **different** random 32-byte values encoded as standard Base64, each 44 characters including padding. Use the Site's secret management and a private password manager or secret handoff.
+3. **Approve the watch.** Compare the full private Site address on the watch, then tap **Confirm**. A valid Site can pair before the dot subscribes. If you manage the secrets yourself, run `python3 setup.py link` in a private terminal. Enter the HTTPS origin, the watch credential and the Site service token when prompted. Only the origin is visible. Keep the vault secret on the Site.
 
-| Value | Where it belongs |
+4. **Connect your dot.** Connect the private plugin in the same ChatGPT account. Open the private Site or run `python3 setup.py prompt`. Send that one message to the dot you want to reach. It asks the dot to subscribe to `wrist.message` and reply to each watch request in your language. Review any permission cards yourself. You can keep approval prompts enabled.
+
+5. **Verify and unplug.** Run `python3 setup.py check` with the watch awake. This refreshes the subscription and speech status without sending a message. Turn off wireless debugging. Send something harmless like “Reply with Watch ready” from **Watch** chat and wait for the answer. Close the laptop and try a short voice note if you enabled speech.
+
+## When something changes
+
+| Symptom | What to do |
 | --- | --- |
-| `WRIST_VAULT` | Site secret only. Never put it on the watch. |
-| `WRIST_DEVICE` | Site secret and the hidden watch credential prompt during pairing. |
-| Site service token | The hidden service token prompt. Use only the credential issued for this private Site. |
+| Paired, waiting for your dot | Check the plugin connection. Ask the same dot to subscribe or refresh its subscription, then run `check`. A subscription can last up to seven days before renewal. |
+| Setup no longer sees the watch | Reconnect to the current wireless debugging address. Run `python3 setup.py doctor` before making a new offer. |
+| No audio option | Verify the speech deployment, select **Watch** chat and refresh the link. System dictation sends text. |
+| Unconfirmed | Hold the time in chat to look up the receipt. The message may already have arrived. |
+| No alert | Check notification access and Night mode. The watch checks for up to 90 seconds after sending. |
 
-The service token authorizes access to this Site. Isolate the relay from other apps or data. The Worker trusts identity set by the private Sites gateway at `/mcp`. **Never host it as an unauthenticated public Worker.** The watch uses a separate signed POST to `/wrist/watch`. It never needs your ChatGPT password or a public tunnel.
-
-Publish with access restricted to yourself. Confirm the identity gate is active, the D1 migration is applied and the Site plugin exposes `watch_status` and `reply_to_watch`. The speech build also exposes `read_watch_audio`. Install or connect the private plugin in your own ChatGPT account. The code does not configure permission prompts for you.
-
-## 3. Ask your dot to subscribe
-
-Send this once to your own dot, with the private plugin connected.
-
-> Connect WearDots to my watch. Subscribe to wrist.message. For each message, reply in my language with reply_to_watch using the same request_id. For voice notes, use read_watch_audio only for that message if available. Ask me if the recording is unclear. Ask for confirmation before taking any outside action. Check watch_status when ready.
-
-Review the permission card if one appears. A subscription can expire or be disconnected. Ask the dot to refresh it if the link stops working. Do not send secrets to the dot.
-
-## 4. Pair the installed app
-
-1. Use a computer and ADB transport you trust. Check the watch identity with `adb devices -l`. From the source root, run `python3 tools/pair.py --serial SERIAL --verify-only` after replacing SERIAL. The release APK must match this version. If you built the debug APK locally, add `--dev` and keep the matching build on disk.
-2. In WearDots, tap **On watch ⚙ → Connect my dot**. Leave that screen visible. There is a two-minute, single-use window.
-3. Run `python3 tools/pair.py --serial SERIAL`. Enter the exact HTTPS Site origin without a path, the value of `WRIST_DEVICE` and the Site-specific service token. Both secret prompts are hidden. Never paste a token in a command, an issue or a chat. A trusted setup tool can instead pipe one JSON object with fields `origin`, `device` and `service` to `--stdin`. Do not use shell history or a file for this.
-4. Verify the full hostname on the watch, then tap **Connect**. The watch checks the subscription before saving the link. Reply alerts are optional. Turn off wireless debugging when finished.
-
-## 5. Check one message
-
-Tap the keyboard, type a harmless request such as “Please reply with Watch ready”, tap ✓ and choose **Send to dot**. Check the inbox for the matching answer. You can now turn off the computer and try again. If you added speech, test a short recording with harmless content.
-
-| What you see | What to check |
-| --- | --- |
-| Connect refuses the offer | Reopen Connect and run the helper once. Check the selected device, installed version and foreground screen. |
-| Subscribe first | Confirm the plugin and subscription in the receiving dot. |
-| Unconfirmed | Check the pending item with refresh. A lost acknowledgement can still mean delivery. |
-| Voice stays local | Use **Settings → Check link** after deploying the speech build. The text build has no audio tool. |
-| No reply alert | Check watch notification permissions. The app checks for up to 90 seconds after sending. |
-
-**Disconnect** stops future checks and removes credentials from this watch. To revoke remote access, also unsubscribe the dot, revoke the service token and rotate the device secret. Deleting local notes does not recall messages already sent. See [privacy and retention](../SECURITY.md).
+Disconnecting on your wrist keeps local notes. To revoke access remotely, cancel the subscription, revoke the service token and rotate the device secret. See [privacy and retention](../SECURITY.md).

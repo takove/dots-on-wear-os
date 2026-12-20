@@ -1,5 +1,7 @@
 // Human-initiated wrist messages only. No scheduled jobs, conversation imports or polling on the server.
 
+import { welcome } from "./welcome.mjs";
+
 type Obj = Record<string, unknown>;
 type Speech = (wav: Uint8Array, lang: "es" | "en" | "auto") => Promise<string>;
 type Env = {
@@ -522,7 +524,7 @@ async function rpc(e: Env, m: string, p: Obj, user: string) {
     return ok({
       protocolVersion: valid.includes(version) ? version : "2025-03-26",
       capabilities,
-      serverInfo: { name: "weardots", version: "0.1.0" },
+      serverInfo: { name: "weardots", version: "0.2.0" },
     });
   }
   if (m === "ping") return ok({});
@@ -731,11 +733,11 @@ export async function serve(request: Request, e: Env) {
     const p = new URL(request.url).pathname;
     // Mount only behind the owner-private Sites gateway, which assigns the identity header.
     if (p === "/mcp") return await mcp(request, e);
-    if (p === "/" && request.method === "GET")
-      return new Response(
-        "WearDots • private relay. Open the personal plugin in ChatGPT to subscribe your dot to wrist.message.",
-        { headers: { ...hdr, "Content-Type": "text/plain; charset=utf-8" } },
-      );
+    if (p === "/" && request.method === "GET") {
+      const lang = new URL(request.url).searchParams.get("lang");
+      const es = lang ? lang === "es" : /^es\b/i.test(request.headers.get("Accept-Language") || "");
+      return welcome(es, ready(e), ready(e) && !!(await getLink(e.DB)), !!e.speech);
+    }
     if (p === "/wrist/watch" && ready(e)) return await watch(request, e);
     return response({ state: "unavailable" }, 404);
   } catch {

@@ -69,7 +69,7 @@ public final class PairProvider extends ContentProvider {
       while (n < bytes.length && (got = in.read(bytes, n, bytes.length - n)) > 0) n += got;
       if (n < bytes.length) {
         String candidate = new String(bytes, 0, n, StandardCharsets.UTF_8).trim();
-        WristLink.validate(candidate);
+        ConnectActivity.validate(candidate);
         result = candidate;
       }
     } catch (Exception ignored) {
@@ -88,6 +88,23 @@ public final class PairProvider extends ContentProvider {
                 callback.offer(data);
               }
             });
+  }
+
+  /** Non-sensitive capabilities for a trusted installer's post-pair check. */
+  @Override
+  public Bundle call(String method, String arg, Bundle extras) {
+    if (Binder.getCallingUid() != 2000 || !"status".equals(method)) throw new SecurityException();
+    Context c = getContext();
+    Bundle out = new Bundle();
+    out.putBoolean("watch", WristLink.paired(c));
+    out.putString("subscription", WristLink.subscription(c));
+    out.putLong("checkedAt", WristLink.checkedAt(c));
+    out.putBoolean("speech", WristLink.speechEnabled(c));
+    out.putBoolean("mac", MacLink.paired(c));
+    out.putBoolean("waiting", available());
+    out.putInt("revision", Profile.revision());
+    out.putLong("profile", c.getSharedPreferences("appearance", 0).getLong("updated", 0));
+    return out;
   }
 
   @Override

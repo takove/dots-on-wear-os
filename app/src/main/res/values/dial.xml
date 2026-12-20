@@ -1,0 +1,8 @@
+<resources>
+ <style name="WearDotsWatch" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:windowBackground">#000000</item>
+  <item name="android:windowNoTitle">true</item>
+  <item name="android:colorAccent">#3393FF</item>
+  <item name="android:soundEffectsEnabled">false</item>
+ </style>
+</resources>

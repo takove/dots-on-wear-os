@@ -14,6 +14,30 @@ import org.json.JSONObject;
 /** A paired installation talks to one owner-controlled Site. There is no default server. */
 final class WristLink {
   private static final String SLOT = "link.v1";
+  private static volatile int generation;
+
+  static int generation() {
+    return generation;
+  }
+
+  static synchronized String session(Context c, int expected) throws Exception {
+    if (expected != generation || !paired(c)) throw new IOException();
+    return credentials(c);
+  }
+
+  static String subscription(Context c) {
+    return prefs(c).getString("subscription", "unknown");
+  }
+
+  static long checkedAt(Context c) {
+    return prefs(c).getLong("checkedAt", 0);
+  }
+
+  static boolean validStatus(JSONObject result) {
+    String status = result.optString("state");
+    return ("ready".equals(status) || "unlinked".equals(status))
+        && result.opt("audio") instanceof Boolean;
+  }
 
   private static SharedPreferences prefs(Context c) {
     return c.getSharedPreferences("private", Context.MODE_PRIVATE);
@@ -33,7 +57,14 @@ final class WristLink {
   }
 
   static synchronized boolean disconnect(Context c) {
-    return prefs(c).edit().remove(SLOT).remove("speech").commit();
+    generation++;
+    return prefs(c)
+        .edit()
+        .remove(SLOT)
+        .remove("speech")
+        .remove("subscription")
+        .remove("checkedAt")
+        .commit();
   }
 
   static String validate(String data) throws Exception {
@@ -63,13 +94,24 @@ final class WristLink {
   }
 
   static synchronized void save(Context c, String data, boolean voice) throws Exception {
+    save(c, data, voice, "unknown");
+  }
+
+  static synchronized void save(Context c, String data, boolean voice, String subscription)
+      throws Exception {
     validate(data);
     if (paired(c)) throw new IOException();
     byte[] raw = data.getBytes(StandardCharsets.UTF_8);
     try {
       String sealed = Base64.encodeToString(Vault.seal(SLOT, raw), Base64.NO_WRAP);
-      if (!prefs(c).edit().putString(SLOT, sealed).putBoolean("speech", voice).commit())
-        throw new IOException();
+      generation++;
+      if (!prefs(c)
+          .edit()
+          .putString(SLOT, sealed)
+          .putBoolean("speech", voice)
+          .putString("subscription", subscription)
+          .putLong("checkedAt", System.currentTimeMillis())
+          .commit()) throw new IOException();
     } finally {
       Arrays.fill(raw, (byte) 0);
     }
@@ -79,8 +121,23 @@ final class WristLink {
     String original = credentials(c);
     JSONObject result = post(original, new JSONObject().put("action", "status"));
     synchronized (WristLink.class) {
-      if (paired(c) && original.equals(credentials(c)) && "ready".equals(result.optString("state")))
-        prefs(c).edit().putBoolean("speech", result.optBoolean("audio", false)).apply();
+      if (!paired(c) || !original.equals(credentials(c))) throw new IOException();
+      if (validStatus(result)) {
+        prefs(c)
+            .edit()
+            .putBoolean("speech", result.getBoolean("audio"))
+            .putString("subscription", result.getString("state"))
+            .putLong("checkedAt", System.currentTimeMillis())
+            .apply();
+      } else {
+        prefs(c)
+            .edit()
+            .putString("subscription", "error")
+            .putLong("checkedAt", System.currentTimeMillis())
+            .apply();
+        if ("unauthorized".equals(result.optString("state"))) return "unauthorized";
+        throw new IOException();
+      }
     }
     return result.getString("state");
   }

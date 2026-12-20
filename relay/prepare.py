@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a fresh, local overlay for a private ChatGPT Site. Never deploys or handles secrets."""
+
 import argparse
 import hashlib
 import os
@@ -51,16 +52,37 @@ def speech(out, local):
             path = assets / ASSETS[name] if name in ASSETS else Path(temp) / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
-        subprocess.run([
-            zig, "cc", "-s", "-O3", "-std=c11", "-D_DEFAULT_SOURCE",
-            "-ffp-contract=off", "-msimd128", "-target", "wasm32-wasi",
-            "-mexec-model=reactor", f"-I{engine}/include", f"-I{engine}",
-            str(ROOT / "speech/adapter.c"), str(engine / "tinyasr.c"),
-            str(engine / "kernels.c"), str(engine / "tinyasr_lm.c"),
-            "-o", str(out / "worker/voice.wasm")
-        ], check=True)
-    for path in ("worker/bilingual.mjs", "worker/alignment.mjs", "worker/hearing.ts",
-                 "worker/modules.d.ts", "tests/speech.test.mjs"):
+        subprocess.run(
+            [
+                zig,
+                "cc",
+                "-s",
+                "-O3",
+                "-std=c11",
+                "-D_DEFAULT_SOURCE",
+                "-ffp-contract=off",
+                "-msimd128",
+                "-target",
+                "wasm32-wasi",
+                "-mexec-model=reactor",
+                f"-I{engine}/include",
+                f"-I{engine}",
+                str(ROOT / "speech/adapter.c"),
+                str(engine / "tinyasr.c"),
+                str(engine / "kernels.c"),
+                str(engine / "tinyasr_lm.c"),
+                "-o",
+                str(out / "worker/voice.wasm"),
+            ],
+            check=True,
+        )
+    for path in (
+        "worker/bilingual.mjs",
+        "worker/alignment.mjs",
+        "worker/hearing.ts",
+        "worker/modules.d.ts",
+        "tests/speech.test.mjs",
+    ):
         shutil.copyfile(ROOT / path, out / path)
     entry = (ROOT / "speech/voice-entry.ts").read_text()
     (out / "worker/index.ts").write_text(entry.replace("../worker/", "./"))
@@ -69,8 +91,12 @@ def speech(out, local):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="New folder outside this repository")
-    parser.add_argument("--speech", action="store_true", help="Opt in to pinned third-party Oído code and models")
-    parser.add_argument("--oido-repo", type=Path, help="Use an existing Oído Git checkout instead of downloads")
+    parser.add_argument(
+        "--speech", action="store_true", help="Opt in to pinned third-party Oído code and models"
+    )
+    parser.add_argument(
+        "--oido-repo", type=Path, help="Use an existing Oído Git checkout instead of downloads"
+    )
     args = parser.parse_args()
     out = args.output.resolve()
     if out == ROOT.parent or ROOT.parent in out.parents or out.exists():
@@ -80,6 +106,7 @@ def main():
     out.mkdir(mode=0o700)
     for path in (
         "worker/channel.ts",
+        "worker/welcome.mjs",
         "db/schema.ts",
         "drizzle/0000_wrist.sql",
         "drizzle/meta/0000_snapshot.json",

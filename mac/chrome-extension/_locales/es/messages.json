@@ -1,0 +1,65 @@
+{
+  "extension_name": {
+    "message": "WearDots"
+  },
+  "extension_description": {
+    "message": "Conecta las conversaciones de Dot al reloj a través del Mac."
+  },
+  "badge_off": {
+    "message": "OFF"
+  },
+  "badge_idle": {
+    "message": "IDLE"
+  },
+  "open_tab": {
+    "message": "Abre la conversación de Dot en Chrome."
+  },
+  "tab_unavailable": {
+    "message": "La página de Dot se recargó o no está disponible."
+  },
+  "tab_changed": {
+    "message": "Cambió la pestaña de Dot."
+  },
+  "cannot_dial": {
+    "message": "Ya no se distingue un único botón Llamar habilitado."
+  },
+  "draft": {
+    "message": "Comprueba que el editor esté libre y que no haya un control para colgar."
+  },
+  "cannot_send": {
+    "message": "No se pudo enviar el mensaje. Revisa la página de Dot."
+  },
+  "bridge_off": {
+    "message": "WearDots · El host local se desconectó. Comprueba su registro y pulsa para reintentar."
+  },
+  "bridge_idle": {
+    "message": "WearDots · Abre la dirección exacta configurada para WearDots. Si ya está abierta, revisa el acceso al sitio."
+  },
+  "bridge_duplicate": {
+    "message": "WearDots · Deja una sola pestaña con la conversación configurada para WearDots."
+  },
+  "bridge_loading": {
+    "message": "WearDots · Esperando a Chrome o al host local. Si persiste, recarga la pestaña."
+  },
+  "bridge_controls": {
+    "message": "WearDots · Comprueba que hayan cargado la conversación y los controles de WearDots."
+  },
+  "bridge_changed": {
+    "message": "WearDots · Cambió la pestaña. Vuelve a la conversación original y reintenta."
+  },
+  "bridge_unavailable": {
+    "message": "WearDots · La pestaña no respondió. Si persiste, revisa el acceso a chatgpt.com y recarga la conversación."
+  },
+  "bridge_ready": {
+    "message": "WearDots · La página respondió. Falta evidencia para iniciar una llamada."
+  },
+  "bridge_dial": {
+    "message": "WearDots · La página respondió. En la última lectura se podía pulsar Llamar. La conexión sigue sin verificar."
+  },
+  "bridge_blocked": {
+    "message": "WearDots · La página respondió. En la última lectura no se podía iniciar una llamada."
+  },
+  "bridge_denied": {
+    "message": "WearDots · La última lectura no permite iniciar esta operación. Comprueba los controles."
+  }
+}

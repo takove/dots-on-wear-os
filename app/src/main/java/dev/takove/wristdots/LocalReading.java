@@ -103,7 +103,7 @@ final class LocalReading {
     Set<String> unavailable = new HashSet<>();
     try {
       allowed();
-      gain = 0.3548f;
+      gain = SoundPrefs.gain(app);
       List<ReadingText.Part> parts = ReadingText.split(text, selection);
       if (parts.isEmpty()) throw new Refused(Words.say("No text", "Sin texto"));
       for (ReadingText.Part part : parts) {

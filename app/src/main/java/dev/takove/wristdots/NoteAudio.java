@@ -220,7 +220,7 @@ final class NoteAudio {
               .setBufferSizeInBytes(Math.max(buffer, 6400))
               .build();
       if (track.getState() != AudioTrack.STATE_INITIALIZED
-          || track.setVolume(0.3548f) != AudioTrack.SUCCESS
+          || track.setVolume(SoundPrefs.gain(app)) != AudioTrack.SUCCESS
           || playback != run
           || !allowed()) throw new IllegalStateException();
       track.play();

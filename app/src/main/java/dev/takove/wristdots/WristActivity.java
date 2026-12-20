@@ -19,7 +19,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import org.json.JSONObject;
 
-public final class WristActivity extends DialActivity implements PairProvider.Target {
+public final class WristActivity extends DialActivity {
   static final String INBOX = "dev.takove.wristdots.INBOX";
   static volatile boolean inFront;
   private static final ExecutorService store = Executors.newSingleThreadExecutor();
@@ -27,7 +27,7 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
   private NoteAudio note;
   private VoiceClip clip;
   private LocalReading speech;
-  private String pendingId, readingId, screen = "", offered;
+  private String pendingId, readingId, screen = "";
   private boolean requestMic;
   private String voice = "auto";
   private Inbox db;
@@ -45,7 +45,13 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
   public void onCreate(Bundle state) {
     super.onCreate(state);
     db = Inbox.of(this);
-    if (INBOX.equals(getIntent().getAction())) inbox();
+    if (getIntent().getBooleanExtra("record", false)) {
+      home();
+      main.post(
+          () -> {
+            if (visible) record();
+          });
+    } else if (INBOX.equals(getIntent().getAction())) inbox();
     else home();
   }
 
@@ -55,6 +61,13 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
     if (INBOX.equals(intent.getAction()) && !busy()) {
       release();
       inbox();
+    } else if (intent.getBooleanExtra("record", false) && !busy()) {
+      release();
+      home();
+      main.post(
+          () -> {
+            if (visible) record();
+          });
     }
   }
 
@@ -67,6 +80,10 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
     super.onResume();
     inFront = true;
     foreground = new java.lang.ref.WeakReference<>(this);
+    if (screen.equals("connection")) {
+      home();
+      return;
+    }
     if (requestMic) {
       requestMic = false;
       main.post(this::recordReady);
@@ -79,9 +96,6 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
       foreground.clear();
       inFront = false;
     }
-    PairProvider.close(this);
-    offered = null;
-    if (screen.equals("pair") || screen.equals("confirm")) settings();
     if (screen.equals("capture") || screen.equals("review")) {
       release();
       home();
@@ -100,7 +114,6 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
   protected void onDestroy() {
     serial++;
     release();
-    PairProvider.close(this);
     main.removeCallbacksAndMessages(null);
     super.onDestroy();
   }
@@ -132,7 +145,6 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
 
   @Override
   void clear(Runnable prev) {
-    if (screen.equals("pair")) PairProvider.close(this);
     screen = "page";
     super.clear(prev);
   }
@@ -144,7 +156,6 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
 
   private void home() {
     release();
-    offered = null;
     clear(null);
     screen = "home";
     readingId = null;
@@ -152,8 +163,9 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
     String status = getString(paired ? R.string.paired_title : R.string.local_title);
     TextView head = label(status + "  ⚙", .135, .624, .218, 13, SOFT);
     on(head, say("Settings", "Ajustes") + ". " + status, this::settings);
-    Pad dot = new Pad(this);
-    dot.animated = true;
+    ImageView dot = new ImageView(this);
+    dot.setImageResource(DotStyle.compact(DotStyle.current(this)));
+    dot.setScaleType(ImageView.ScaleType.FIT_CENTER);
     put(dot, .5, .384, .471, .371);
     on(dot, say("Try a sample reply", "Probar una respuesta"), this::sample);
     TextView hint = label(say("Sample reply", "Ver ejemplo"), .608, .48, .079, 11, SOFT);
@@ -167,7 +179,6 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
 
   private void settings() {
     release();
-    offered = null;
     clear(this::home);
     LinearLayout m = menu(say("Settings", "Ajustes"));
     if (!WristLink.paired(this)) {
@@ -208,7 +219,7 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
                 say("Delete", "Borrar"),
                 () -> {
                   stopService(new Intent(this, ReplyService.class));
-                  getSystemService(NotificationManager.class).cancelAll();
+                  getSystemService(NotificationManager.class).cancel(101);
                   store.execute(db::clear);
                   home();
                 },
@@ -218,7 +229,7 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
         say(
             "Keeps 12 items. Saved notes never send automatically.",
             "Guarda 12 notas. No se envían solas."));
-    explain(m, "WearDots 0.1.0\n" + say("Community project", "Proyecto independiente"));
+    explain(m, "WearDots 0.2.0\n" + say("Community project", "Proyecto independiente"));
     row(m, say("Done", "Listo"), WHITE, this::home);
   }
 
@@ -242,13 +253,13 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
 
   private void disconnect() {
     stopService(new Intent(this, ReplyService.class));
-    getSystemService(NotificationManager.class).cancelAll();
+    getSystemService(NotificationManager.class).cancel(101);
     loading(say("Disconnecting", "Desconectando"), this::settings);
     int token = serial;
     store.execute(
         () -> {
-          boolean ok = WristLink.disconnect(this);
-          db.endSession();
+          boolean ok = WatchChannel.forget(this);
+          // Ending the link also ends pending receipts.
           deliver(
               token,
               () -> {
@@ -259,105 +270,8 @@ public final class WristActivity extends DialActivity implements PairProvider.Ta
   }
 
   private void pair() {
-    clear(this::settings);
-    screen = "pair";
-    label(say("Connect", "Conectar"), .163, .64, .14, 16, ICE);
-    caption(
-        say(
-            "Run tools/pair.py on your computer. Keep this screen open.",
-            "Ejecuta tools/pair.py en tu equipo. Deja esta pantalla abierta."),
-        .423,
-        .81,
-        .34,
-        14,
-        WHITE);
-    action(say("Cancel", "Cancelar"), .748, .57, GRAPHITE, this::settings);
-    face.setKeepScreenOn(true);
-    PairProvider.listen(this);
-    int turn = serial;
-    main.postDelayed(
-        () -> {
-          if (turn == serial) settings();
-        },
-        120000);
-  }
-
-  @Override
-  public void offer(String data) {
-    if (!visible
-        || !"pair".equals(screen)
-        || !hasWindowFocus()
-        || getSystemService(KeyguardManager.class).isDeviceLocked()) return;
-    try {
-      String domain = WristLink.validate(data);
-      if (domain.length() > 85) throw new IllegalArgumentException();
-      offered = data;
-      dialog(
-          say("Your Site?", "¿Es tu sitio?"),
-          domain,
-          say("Connect", "Vincular"),
-          () -> {
-            String info = offered;
-            offered = null;
-            if (info != null) probe(info);
-          },
-          this::settings);
-      screen = "confirm";
-    } catch (Exception bad) {
-      error(say("Check your pairing data", "Revisa los datos"), this::settings);
-    }
-  }
-
-  private void probe(String data) {
-    loading(say("Connecting", "Conectando"), this::settings);
-    int turn = serial;
-    network.execute(
-        () -> {
-          try {
-            JSONObject status = WristLink.probe(data);
-            String result = status.getString("state");
-            if (!result.equals("ready")) {
-              deliver(
-                  turn,
-                  () ->
-                      error(
-                          say("Subscribe your dot first", "Primero conecta tu dot"),
-                          this::settings));
-              return;
-            }
-            deliver(
-                turn,
-                () -> {
-                  if (!visible || !hasWindowFocus()) return;
-                  store.execute(
-                      () -> {
-                        try {
-                          WristLink.save(this, data, status.optBoolean("audio", false));
-                          deliver(
-                              turn,
-                              () ->
-                                  dialog(
-                                      say("Connected", "Conectado"),
-                                      say(
-                                          "Enable private reply alerts?",
-                                          "¿Activar avisos privados?"),
-                                      say("Allow", "Activar"),
-                                      () -> {
-                                        home();
-                                        alerts();
-                                      },
-                                      this::home));
-                        } catch (Exception issue) {
-                          failed(turn);
-                        }
-                      });
-                });
-          } catch (Exception ex) {
-            deliver(
-                turn,
-                () -> error(say("Couldn’t verify your Site", "Revisa tu sitio"), this::settings));
-          }
-        });
+    screen = "connection";
+    startActivity(new Intent(this, ConnectActivity.class).putExtra("route", "watch"));
   }
 
   private void status() {

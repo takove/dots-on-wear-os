@@ -6,10 +6,11 @@ import { randomBytes, createHmac } from "node:crypto";
 import { test } from "node:test";
 const key = () => randomBytes(32).toString("base64");
 const sql = new DatabaseSync(":memory:");
-for (const name of readdirSync("drizzle")
+const migrations = new URL("../drizzle/", import.meta.url);
+for (const name of readdirSync(migrations)
   .filter((v) => v.endsWith(".sql"))
   .sort())
-  sql.exec(readFileSync("drizzle/" + name, "utf8"));
+  sql.exec(readFileSync(new URL(name, migrations), "utf8"));
 const DB = {
   prepare(query) {
     const s = sql.prepare(query);

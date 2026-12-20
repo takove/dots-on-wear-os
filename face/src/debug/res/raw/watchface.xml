@@ -1,0 +1,36 @@
+<WatchFace width="396" height="396">
+  <UserConfigurations>
+    <ListConfiguration id="look" displayName="look_label" defaultValue="0">
+      <ListOption id="0" displayName="dot_0"/>
+      <ListOption id="1" displayName="dot_1"/>
+      <ListOption id="2" displayName="dot_2"/>
+      <ListOption id="3" displayName="dot_3"/>
+      <ListOption id="4" displayName="dot_4"/>
+      <ListOption id="5" displayName="dot_5"/>
+      <ListOption id="6" displayName="dot_6"/>
+    </ListConfiguration>
+  </UserConfigurations>
+  <Scene backgroundColor="#000000">
+    <ListConfiguration id="look">
+      <ListOption id="0"><PartImage name="Lime" x="-4" y="63" width="404" height="404"><Image resource="lime"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
+      <ListOption id="1"><PartImage name="Pearl" x="-4" y="63" width="404" height="404"><Image resource="pearl"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
+      <ListOption id="2"><PartImage name="Tide" x="-4" y="63" width="404" height="404"><Image resource="tide"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
+      <ListOption id="3"><PartImage name="Bloom" x="-4" y="63" width="404" height="404"><Image resource="bloom"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
+      <ListOption id="4"><PartImage name="Ember" x="-4" y="63" width="404" height="404"><Image resource="ember"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
+      <ListOption id="5"><PartImage name="Nova" x="-4" y="63" width="404" height="404"><Image resource="nova"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
+      <ListOption id="6"><PartImage name="Pip" x="-4" y="63" width="404" height="404"><Image resource="pip"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
+    </ListConfiguration>
+    <DigitalClock x="106" y="26" width="184" height="58">
+      <TimeText x="0" y="0" width="184" height="58" format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER">
+        <Font family="SYNC_TO_DEVICE" size="41" weight="MEDIUM" color="#FFFFFF"/>
+      </TimeText>
+      <Variant mode="AMBIENT" target="alpha" value="150"/>
+    </DigitalClock>
+    <PartImage name="Key0" x="34" y="48" width="96" height="96"><Image resource="sky"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="CALENDAR"/><ScreenReader stringId="calendar_label"/></PartImage>
+    <PartImage name="Key1" x="146" y="151" width="104" height="144"><Image resource="center"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="dev.takove.wristdots.dev/dev.takove.wristdots.HomeActivity"/><ScreenReader stringId="home_label"/></PartImage>
+    <PartImage name="Key2" x="41" y="254" width="96" height="96"><Image resource="chat"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="dev.takove.wristdots.dev/dev.takove.wristdots.FaceShortcut"/><ScreenReader stringId="chat_label"/></PartImage>
+    <PartImage name="Key3" x="259" y="254" width="96" height="96"><Image resource="mic"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="dev.takove.wristdots.dev/dev.takove.wristdots.Dictate"/><ScreenReader stringId="dictate_label"/></PartImage>
+    <PartImage name="Key4" x="266" y="48" width="96" height="96"><Image resource="phone"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="dev.takove.wristdots.dev/dev.takove.wristdots.WatchActivity"/><ScreenReader stringId="call_label"/></PartImage>
+    <PartText name="Calendar" x="52" y="77" width="60" height="38"><Text align="CENTER"><Font family="SYNC_TO_DEVICE" size="28" weight="MEDIUM" color="#FFFFFF"><Template>%s<Parameter expression="[DAY]"/></Template></Font></Text><Variant mode="AMBIENT" target="alpha" value="0"/></PartText>
+  </Scene>
+</WatchFace>

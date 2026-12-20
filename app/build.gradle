@@ -1,13 +1,15 @@
 plugins { id 'com.android.application' }
 android {
+    sourceSets.main.res.srcDir "../portraits/res"
+    sourceSets.main.assets.srcDir "../licenses"
     namespace 'dev.takove.wristdots'
     compileSdk 36
     defaultConfig {
         applicationId 'dev.takove.wristdots'
         minSdk 30
         targetSdk 36
-        versionCode 1
-        versionName '0.1.0'
+        versionCode 2
+        versionName '0.2.0'
         testInstrumentationRunner 'dev.takove.wristdots.WatchChecks'
     }
     compileOptions {
@@ -25,3 +27,5 @@ android {
         }
     }
 }
+
+dependencies { implementation 'androidx.wear.watchface:watchface-complications-data-source:1.2.1' }

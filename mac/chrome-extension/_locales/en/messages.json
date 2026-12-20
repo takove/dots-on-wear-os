@@ -1,0 +1,65 @@
+{
+  "extension_name": {
+    "message": "WearDots"
+  },
+  "extension_description": {
+    "message": "Connect Dot conversations to your watch through your Mac."
+  },
+  "badge_off": {
+    "message": "OFF"
+  },
+  "badge_idle": {
+    "message": "IDLE"
+  },
+  "open_tab": {
+    "message": "Open the Dot conversation in Chrome."
+  },
+  "tab_unavailable": {
+    "message": "The Dot page was reloaded or is unavailable."
+  },
+  "tab_changed": {
+    "message": "The Dot tab changed."
+  },
+  "cannot_dial": {
+    "message": "A single usable Call button could no longer be verified."
+  },
+  "draft": {
+    "message": "Check for a free editor and make sure there is no End call control."
+  },
+  "cannot_send": {
+    "message": "The message could not be sent. Check the Dot page."
+  },
+  "bridge_off": {
+    "message": "WearDots · Local host disconnected. Check its registration and click to retry."
+  },
+  "bridge_idle": {
+    "message": "WearDots · Open the exact configured conversation in Chrome. If already open, check site access."
+  },
+  "bridge_duplicate": {
+    "message": "WearDots · Keep just one tab for the configured conversation."
+  },
+  "bridge_loading": {
+    "message": "WearDots · Waiting for Chrome or the local host. If this persists, reload the tab."
+  },
+  "bridge_controls": {
+    "message": "WearDots · Check that the conversation has loaded and its controls are visible."
+  },
+  "bridge_changed": {
+    "message": "WearDots · The tab changed. Return to the original conversation and retry."
+  },
+  "bridge_unavailable": {
+    "message": "WearDots · Could not check the tab. If this persists, check site access for chatgpt.com and reload."
+  },
+  "bridge_ready": {
+    "message": "WearDots · The page responded. Call controls could not be verified."
+  },
+  "bridge_dial": {
+    "message": "WearDots · The page responded. Call was available at the last check. Connection is unverified."
+  },
+  "bridge_blocked": {
+    "message": "WearDots · The page responded. Starting a call was blocked at the last check."
+  },
+  "bridge_denied": {
+    "message": "WearDots · The latest reading does not allow this operation. Check the controls."
+  }
+}

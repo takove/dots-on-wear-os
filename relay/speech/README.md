@@ -1,17 +1,16 @@
 # Optional English and Spanish voice notes
 
-The watch records up to 20 seconds of mono PCM at 16 kHz. With the speech build, choosing **Send to dot** sends the original WAV to your private Site. The receiving dot can retrieve that recording and an automatic transcript during the short pending window. Your private Site transcribes the recording. This option uses no separate speech API or API key. It requires adequate Site storage, memory and compute limits.
+The watch records up to 20 seconds of mono PCM at 16 kHz. With the speech build, choosing **Send** in Watch chat or **Send to dot** in the library sends the original WAV to your private Site. The receiving dot can retrieve that recording and an automatic transcript during the short pending window. Your private Site transcribes the recording. This option uses no separate speech API or API key. It requires adequate Site storage, memory and compute limits.
 
 ## Build locally
 
-Install [Zig 0.15.2](https://ziglang.org/download/) and set `ZIG` to its executable if it is outside the search path. Use Python 3.10 or newer and Node.js 24.12 or newer. From the repository root run
+Use Python 3.10+, Node.js 24.12+ and Git. From the release root, the following command fetches a checked [Zig 0.15.2](https://ziglang.org/download/) compiler if needed, builds the files and runs the channel and speech tests. For a local compiler set `ZIG` to its executable and omit `--get-zig`.
 
 ```sh
-python3 relay/prepare.py ../weardots-voice --speech
-(cd ../weardots-voice && node --test tests/*.test.mjs)
+python3 setup.py site ../weardots-voice --speech --get-zig
 ```
 
-For a build without downloads, add `--oido-repo PATH` with a local Git checkout containing the exact pinned revision. The builder reads the Git objects at that revision. It checks every file against [SHA256SUMS](SHA256SUMS). Existing output paths are refused. Follow the [private setup guide](../README.md) and keep the model notices with the generated assets.
+For a build with an installed compiler and no source downloads, add `--oido-repo PATH` with a local Git checkout containing the exact pinned revision. The builder reads the Git objects at that revision. It checks every file against [SHA256SUMS](SHA256SUMS). Use a new output path for this standalone build. For deployment use the `--starter` command in the private guide. Follow the [private setup guide](../README.md) and keep the model notices with the generated assets.
 
 This build uses [Oído by Hashing Works, S.L.L. (Lokutor)](https://github.com/lokutor-ai/oido/tree/2feb71518aaca214abd85a7cab12b50a9b1b47cf) at revision `2feb71518aaca214abd85a7cab12b50a9b1b47cf`. The upstream [license](https://github.com/lokutor-ai/oido/blob/2feb71518aaca214abd85a7cab12b50a9b1b47cf/LICENSE) and [notices](https://github.com/lokutor-ai/oido/blob/2feb71518aaca214abd85a7cab12b50a9b1b47cf/NOTICE) for that revision describe the GPLv3 engine, NVIDIA model source, authorship and training sources. Those notices identify these four particular weights under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other revisions may have different terms.
 

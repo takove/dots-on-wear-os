@@ -1,52 +1,44 @@
-# Conectar tu propio dot
+# Habla con tu dot con la computadora apagada
 
-[English](README.md) · [Volver a la app](../README.es.md)
+[English](README.md) · [Instalación del reloj](../README.es.md#instalación-manual) · [Instrucciones para Codex](CODEX.md)
 
-La app funciona sin cuenta. Para recibir respuestas necesitas un dot, un sitio privado de ChatGPT con un plugin personal, suscripciones a [eventos MCP](https://developers.openai.com/plugins/build/mcp-events) y un token de servicio de ese sitio. Si tu cuenta no ofrece alguna de estas funciones, usa el modo local. Mantén el sitio privado. No copies cookies ni uses una clave de la API.
+El reloj manda los mensajes a un sitio privado de ChatGPT en **tu cuenta**. Tu dot se suscribe a ese sitio. Una vez vinculado, el reloj solo necesita internet. Esta conversación tiene su propio historial. Para ver tu chat habitual de ChatGPT o llamar, usa el [puente para Mac](../mac/README.md#en-español).
 
-## Preparar los archivos
+## Con Codex
 
-Desde la raíz del código fuente, usa Python 3.10 o posterior y Node.js 24.12 o posterior. Elige una carpeta nueva fuera del repositorio.
+Después de instalar la app, abre en Codex la carpeta del kit en la computadora que usaste para vincular el reloj. Copia este pedido. Si prefieres solo texto, quita la frase sobre las notas de voz.
 
-```sh
-python3 relay/prepare.py ../weardots-privado
-(cd ../weardots-privado && node --test tests/*.test.mjs)
-```
+> Conecta mi reloj a mi propio dot para usarlo con la computadora apagada. Sigue AGENTS.md y relay/CODEX.md. Comprueba primero si mi cuenta permite crear un sitio privado con un plugin exclusivo para mí, eventos y un token de servicio. Incluye notas de voz en español e inglés. Consúltame antes de crear el sitio o el token. No pongas credenciales en el chat ni en el código. Muéstrame qué dirección debo comprobar en el reloj, dame el mensaje para mi dot y verifica la conexión después.
 
-Así puedes enviar texto. Las grabaciones se guardan en el reloj. Para enviar también el audio original y una transcripción experimental, lee las [notas de voz](speech/README.md), instala Zig 0.15.2 y prepara otra carpeta.
+Necesitas un [dot](https://learn.chatgpt.com/docs/dots/channels) que pueda recibir [eventos de plugins](https://developers.openai.com/plugins/build/mcp-events) y acceso a esas funciones de Sites. Si falta alguna, puedes usar las notas locales o la conexión independiente de la Mac. Mantén el sitio privado. Nunca pegues en el chat contraseñas, cookies, códigos de vinculación ni secretos del sitio.
 
-```sh
-python3 relay/prepare.py ../weardots-voz --speech
-(cd ../weardots-voz && node --test tests/*.test.mjs)
-```
+## Los pasos que vas a ver
 
-## Configurar el sitio
+1. **Preparar el sitio.** Codex crea contigo un proyecto Vinext vacío y privado fuera de la carpeta del kit. Conserva el ID del proyecto e instala sus dependencias. Desde el kit, elige uno de estos comandos y sustituye la ruta por la de ese proyecto. Usa Python 3.10+ y Node.js 24.12+. Para las notas de voz también necesitas Git y espacio para [Oído](speech/README.md).
 
-Usa un sitio nuevo, vacío y accesible solo para ti. La carpeta generada contiene los archivos que debes integrar en la plantilla de Sites. Puedes pedirle a tu asistente de Sites lo siguiente.
+   ```sh
+   # Texto y dictado del sistema
+   python3 setup.py site ../mi-reloj --starter
 
-> Crea un sitio privado de ChatGPT para mi reloj WearDots. Solo yo debo tener acceso. Usa la carpeta preparada y conserva el identificador y las herramientas de la plantilla. Activa MCP y una base de datos D1 con el nombre DB. Usa worker/index.ts, db/schema.ts y la migración de drizzle. Si están presentes public/oido y worker/voice.wasm, sirve los modelos mediante ASSETS e importa el módulo WASM. No muestres secretos ni los escribas en archivos o mensajes. Si falta el acceso privado o el token de servicio, detente. Comprueba el acceso, la compilación, las herramientas y la migración antes de conectar el reloj.
+   # O añade el audio original en español e inglés
+   python3 setup.py site ../mi-reloj --starter --speech --get-zig
+   ```
 
-En la gestión de secretos del sitio crea dos valores aleatorios distintos de 32 bytes codificados en Base64 estándar. Usa un gestor de contraseñas o un canal privado para manejarlos.
+   El instalador ejecuta las pruebas y comprueba los archivos antes de cambiarlos. Para probar el código localmente, omite `--starter` y usa una ruta que no exista. Este comando por sí solo no publica nada.
 
-- **WRIST_VAULT** se queda exclusivamente en el sitio.
-- **WRIST_DEVICE** también se usa para vincular el reloj.
-- **Token de servicio del sitio** se introduce en el segundo campo oculto durante la vinculación.
+2. **Publicar en privado.** Codex sigue la [guía de conexión](CODEX.md) para configurar dos secretos distintos, la base de datos y el plugin. Comprueba que solo tú tengas acceso. El plugin incluye `watch_status` y `reply_to_watch`. La opción de voz añade `read_watch_audio`. No hace falta una clave de API adicional.
 
-El sitio debe estar dedicado al reloj. El servidor confía en la identidad que entrega la pasarela privada de Sites. No lo expongas como un servidor público. Publica con acceso restringido a tu cuenta. Instala el plugin privado y comprueba que ofrece `watch_status`, `reply_to_watch` y, si elegiste voz, `read_watch_audio`.
+3. **Confirmar en el reloj.** Compara la dirección completa del sitio y toca **Confirmar**. El reloj se puede vincular antes de que se suscriba tu dot. Si administras los secretos por tu cuenta, ejecuta `python3 setup.py link` en una terminal privada. Escribe la dirección HTTPS, la credencial del reloj y el token del sitio cuando te los pida. Solo se verá la dirección. El secreto de cifrado se queda en el sitio.
 
-## Suscribir y vincular
+4. **Conectar tu dot.** Conecta el plugin privado en tu cuenta de ChatGPT. Abre el sitio o ejecuta `python3 setup.py prompt --lang es`. Envía ese mensaje una vez a tu dot para que se suscriba a `wrist.message` y conteste en tu idioma. Decide tú qué permisos darle.
 
-Envía este mensaje una vez a tu dot.
+5. **Probar sin computadora.** Con el reloj encendido, ejecuta `python3 setup.py check`. Comprueba la suscripción y la opción de audio sin enviar mensajes. Desactiva la depuración inalámbrica. En el chat **Reloj**, envía algo como «Contesta con Reloj listo». Cuando llegue la respuesta, cierra la computadora y prueba una nota de voz corta si elegiste esa opción.
 
-> Conecta WearDots a mi reloj. Suscríbete a wrist.message. Para cada mensaje, usa reply_to_watch con el mismo request_id y responde en mi idioma. Si llega una nota de voz, usa read_watch_audio solo para esa nota si está disponible. Pregúntame si no se entiende. Confirma conmigo antes de realizar acciones externas. Comprueba watch_status al terminar.
+## Si algo cambia
 
-Revisa los permisos que aparezcan. La suscripción puede vencer. Si pasa, pídele al dot que la renueve.
+- Si el reloj sigue esperando a tu dot, comprueba el plugin y pídele al mismo dot que renueve la suscripción. Puede durar hasta siete días antes de renovarse. Vuelve a ejecutar `check`.
+- Si solo aparece el dictado, revisa que estés en **Reloj** y que el sitio tenga activa la opción de voz. El dictado manda texto.
+- Si no aparece la confirmación de entrega, mantén pulsada la hora para consultar el recibo. Puede que el mensaje ya haya llegado.
+- Si falta la alerta, revisa los permisos y el modo Noche. El reloj busca una respuesta hasta 90 segundos después de enviar.
 
-1. Verifica tu reloj en `adb devices -l`. Desde la raíz del proyecto ejecuta `python3 tools/pair.py --serial SERIAL --verify-only` con el identificador correcto. Para una compilación de desarrollo añade `--dev`.
-2. Toca **En el reloj ⚙ → Conectar mi dot**. Deja esa pantalla abierta. La ventana de vinculación dura dos minutos y admite un solo intento.
-3. Ejecuta `python3 tools/pair.py --serial SERIAL`. Escribe el origen HTTPS de tu sitio, sin ruta. Introduce `WRIST_DEVICE` y el token de servicio en los campos ocultos. Nunca los pegues en un comando, un chat ni un reporte.
-4. Comprueba el dominio completo en el reloj. Si es tu sitio, toca **Vincular**. El reloj verifica la suscripción antes de guardar el vínculo. Los avisos son opcionales. Desactiva la depuración inalámbrica al terminar.
-
-Prueba un mensaje sencillo, por ejemplo «Respóndeme Reloj listo». Pulsa ✓ y elige **Enviar a mi dot**. Abre la bandeja para ver la respuesta. Después puedes apagar la computadora.
-
-Si aparece **Sin confirmar**, actualiza el mensaje pendiente antes de volver a enviarlo. Si activaste el audio más tarde, usa **Ajustes → Revisar enlace**. Desconectar el reloj elimina el vínculo local. Para revocar el acceso al sitio también debes cancelar la suscripción, revocar el token y cambiar el secreto del dispositivo.
+Desvincular el reloj conserva las notas locales. Para revocar el acceso remoto, cancela la suscripción, revoca el token de servicio y cambia el secreto del dispositivo. Consulta [privacidad y retención](../SECURITY.md).

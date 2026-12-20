@@ -33,6 +33,7 @@ abstract class DialActivity extends Activity {
     face = new FrameLayout(this);
     face.setBackgroundColor(Color.BLACK);
     setContentView(face);
+    Ui.back(this, this::goBack);
     getWindow().setDecorFitsSystemWindows(false);
   }
 
@@ -48,8 +49,14 @@ abstract class DialActivity extends Activity {
     super.onPause();
   }
 
+  // Legacy Back is still required on Wear OS 3. API 33+ uses Ui.back.
+  @android.annotation.SuppressLint("GestureBackNavigation")
   @Override
   public void onBackPressed() {
+    goBack();
+  }
+
+  private void goBack() {
     if (back != null) back.run();
     else finish();
   }

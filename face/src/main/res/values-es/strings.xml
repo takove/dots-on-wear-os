@@ -1,0 +1,15 @@
+<resources>
+    <string name="look_label">Aspecto</string>
+    <string name="calendar_label">Calendario</string>
+    <string name="home_label">WearDots</string>
+    <string name="chat_label">Chat</string>
+    <string name="dictate_label">Nota de voz</string>
+    <string name="call_label">Llamada</string>
+    <string name="dot_0">Lime</string>
+    <string name="dot_1">Pearl</string>
+    <string name="dot_2">Tide</string>
+    <string name="dot_3">Bloom</string>
+    <string name="dot_4">Ember</string>
+    <string name="dot_5">Nova</string>
+    <string name="dot_6">Pip</string>
+</resources>
