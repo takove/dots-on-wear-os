@@ -1,8 +1,8 @@
 # Dots on Wear OS
 
-I wanted to talk to my dot from a Galaxy Watch4. **WearDots** is the part you can install, try offline and connect to your own dot.
+I wanted to talk to my dot from my Galaxy Watch4, so I built **WearDots**. You can record notes offline, read replies in English or Spanish, and connect your own dot through a private relay.
 
-[Español](README.es.md) · [Try the demo](#try-it) · [Install the test APK](#install-the-test-apk) · [Connect your own dot](#connect-your-own-dot)
+**[Try the live demo](https://takove.github.io/dots-on-wear-os/)** · [Test APK and checksums](https://github.com/takove/dots-on-wear-os/releases/tag/v0.1.0) · [Install](#install-the-test-apk) · [Connect your dot](#connect-your-own-dot) · [Español](README.es.md)
 
 <p>
   <img src="docs/screens/home.png" width="215" alt="WearDots home with a lime character, keyboard, microphone and inbox">
@@ -14,7 +14,9 @@ These are captures of the Android app on a round Wear OS emulator. The recording
 
 ## Try it
 
-**In a browser**, download the source, unzip it and open [docs/index.html](docs/index.html). Choose **See a sample chat** under the watch for a scripted exchange. For local notes, tap the mic, stop the animation, then tap ✓ and open the inbox. Tap the little character for a bilingual example. This is a silent simulation. It never opens a microphone, sends a note or keeps anything after reload.
+**In a browser**, [open the demo](https://takove.github.io/dots-on-wear-os/). Choose **See a sample chat** under the watch for a scripted exchange. For local notes, tap the mic, stop the animation, then tap ✓ and open the inbox. Tap the little character for a bilingual example. This is a silent simulation. It never opens a microphone, sends a note or keeps anything after reload.
+
+**Offline**, [download the full kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/Dots-on-Wear-OS-0.1.0.zip), unzip it and open `Demo.html`. The kit includes the APK, source code and setup guides.
 
 **On a watch**, the microphone records real audio for up to 20 seconds. Listen back before saving, or use the keyboard. Your first launch needs no account, computer connection or API key.
 
@@ -31,7 +33,7 @@ This test release does **not** provide live calls, import ChatGPT history or con
 
 Use a watch running Wear OS 3 or later (Android API 30+) and a computer with [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). This is a sideloaded test build. You can also [build it yourself](#build-and-test).
 
-1. Get `WearDots-0.1.0.apk` and `SHA256SUMS` from the same test release. Compare the file hash with the one in the release before installing. On macOS run `shasum -a 256 WearDots-0.1.0.apk`. On Linux run `sha256sum WearDots-0.1.0.apk`. On Windows use `Get-FileHash .\WearDots-0.1.0.apk`.
+1. Get [WearDots-0.1.0.apk](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/WearDots-0.1.0.apk) and [SHA256SUMS](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/SHA256SUMS) from the same [test release](https://github.com/takove/dots-on-wear-os/releases/tag/v0.1.0). Compare the file hash with the one in the release before installing. On macOS run `shasum -a 256 WearDots-0.1.0.apk`. On Linux run `sha256sum WearDots-0.1.0.apk`. On Windows use `Get-FileHash .\WearDots-0.1.0.apk`.
 2. On a trusted network, [enable wireless debugging on the watch](https://developer.android.com/training/wearables/get-started/debugging). If it needs pairing, select **Pair new device**, run `adb pair WATCH_IP:PAIRING_PORT` and enter the code at the prompt. The main wireless debugging page usually shows a **different port** for connecting.
 3. Connect to the main port and identify the watch. Replace the uppercase placeholders with the values from your watch and ADB.
 

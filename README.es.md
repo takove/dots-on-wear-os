@@ -1,8 +1,8 @@
 # Dots en Wear OS
 
-Quería hablar con mi dot desde un Galaxy Watch4. **WearDots** es la versión que puedes instalar, probar sin conexión y vincular con tu propio dot.
+Quería hablar con mi dot desde mi Galaxy Watch4, así que hice **WearDots**. Puedes grabar notas sin conexión, leer respuestas en español e inglés y conectar tu propio dot mediante un sitio privado.
 
-[English](README.md) · [Configurar la conexión](relay/README.es.md)
+**[Probar la demo](https://takove.github.io/dots-on-wear-os/?lang=es)** · [APK y sumas de verificación](https://github.com/takove/dots-on-wear-os/releases/tag/v0.1.0) · [Instalar](#instalar-en-el-reloj) · [Conectar tu dot](relay/README.es.md) · [English](README.md)
 
 <p>
   <img src="docs/screens/es-home.png" width="215" alt="Inicio de WearDots con el teclado, el micrófono y la bandeja">
@@ -14,13 +14,15 @@ Las capturas son de la app para Android en un emulador redondo. La grabación se
 
 ## Probar sin reloj
 
-Descomprime el código fuente y abre [docs/index.html](docs/index.html). Elige **ES** y toca **Ver una conversación** para seguir un intercambio de ejemplo. Para probar una nota local, toca el micrófono, detén la animación, pulsa ✓ y abre la bandeja. Toca el personaje para ver la lectura bilingüe. La demo es silenciosa. No accede al micrófono ni envía mensajes. Si recargas la página, se borra lo que escribiste.
+[Abre la demo](https://takove.github.io/dots-on-wear-os/?lang=es) y toca **Ver una conversación** para seguir un intercambio de ejemplo. Para probar una nota local, toca el micrófono, detén la animación, pulsa ✓ y abre la bandeja. Toca el personaje para ver la lectura bilingüe. La demo es silenciosa. No accede al micrófono ni envía mensajes. Si recargas la página, se borra lo que escribiste.
+
+También puedes [descargar el paquete completo](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/Dots-on-Wear-OS-0.1.0.zip), descomprimirlo y abrir `Demo.html` sin conexión. Incluye el APK, el código fuente y las guías de configuración.
 
 ## Instalar en el reloj
 
 Necesitas Wear OS 3 o posterior, una computadora y [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools?hl=es-419).
 
-1. Descarga `WearDots-0.1.0.apk` y `SHA256SUMS` de la misma versión. Comprueba que el SHA-256 del APK coincida antes de instalarlo. En macOS usa `shasum -a 256 WearDots-0.1.0.apk`. En Linux usa `sha256sum WearDots-0.1.0.apk`. En Windows usa `Get-FileHash .\WearDots-0.1.0.apk`.
+1. Descarga [WearDots-0.1.0.apk](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/WearDots-0.1.0.apk) y [SHA256SUMS](https://github.com/takove/dots-on-wear-os/releases/download/v0.1.0/SHA256SUMS) de la [misma versión](https://github.com/takove/dots-on-wear-os/releases/tag/v0.1.0). Comprueba que el SHA-256 del APK coincida antes de instalarlo. En macOS usa `shasum -a 256 WearDots-0.1.0.apk`. En Linux usa `sha256sum WearDots-0.1.0.apk`. En Windows usa `Get-FileHash .\WearDots-0.1.0.apk`.
 2. En una red de confianza, activa la [depuración inalámbrica en el reloj](https://developer.android.com/training/wearables/get-started/debugging?hl=es-419). Si hace falta, toca **Vincular nuevo dispositivo**, ejecuta `adb pair IP:PUERTO_DE_VINCULACION` y escribe el código cuando ADB lo pida. Vuelve a la pantalla anterior para ver el puerto de conexión.
 3. Cambia los datos en mayúsculas por los del reloj. Usa el identificador que aparece en `adb devices -l` y confirma que la lista de funciones contiene `android.hardware.type.watch` antes de instalar el APK.
 

@@ -24,7 +24,12 @@ const translations = {
   reset: ["Reset", "Reiniciar"],
   close: ["Close", "Cerrar"],
 };
-let language = navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
+const requestedLanguage = new URLSearchParams(location.search).get("lang");
+let language = ["en", "es"].includes(requestedLanguage)
+  ? requestedLanguage
+  : navigator.language.toLowerCase().startsWith("es")
+    ? "es"
+    : "en";
 const t = (en, es) => (language === "es" ? es : en);
 const tr = (key) => t(...translations[key]);
 const state = {
@@ -580,7 +585,7 @@ function showGuide(install) {
     : packaged
       ? "Guide.txt"
       : published
-        ? repo + "#connect-your-own-dot"
+        ? repo + (language === "es" ? "/blob/main/relay/README.es.md" : "/blob/main/relay/README.md")
         : "../README.md";
   apk.textContent = install
     ? packaged
@@ -609,6 +614,11 @@ function reset() {
 for (const id of ["en", "es"])
   $(id).onclick = () => {
     language = id;
+    if (published) {
+      const link = new URL(location.href);
+      link.searchParams.set("lang", language);
+      history.replaceState(null, "", link);
+    }
     localize();
   };
 $("chat").onclick = sampleQuestion;
