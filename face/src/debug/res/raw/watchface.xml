@@ -8,6 +8,7 @@
       <ListOption id="4" displayName="dot_4"/>
       <ListOption id="5" displayName="dot_5"/>
       <ListOption id="6" displayName="dot_6"/>
+      <ListOption id="7" displayName="from_app"/>
     </ListConfiguration>
   </UserConfigurations>
   <Scene backgroundColor="#000000">
@@ -20,6 +21,25 @@
       <ListOption id="5"><PartImage name="Nova" x="-4" y="63" width="404" height="404"><Image resource="nova"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
       <ListOption id="6"><PartImage name="Pip" x="-4" y="63" width="404" height="404"><Image resource="pip"/><Variant mode="AMBIENT" target="alpha" value="0"/></PartImage></ListOption>
     </ListConfiguration>
+    <ComplicationSlot slotId="1" displayName="from_app" x="0" y="0" width="396" height="396" supportedTypes="PHOTO_IMAGE EMPTY">
+      <DefaultProviderPolicy primaryProvider="dev.takove.wristdots.dev/dev.takove.wristdots.PortraitComplication" primaryProviderType="PHOTO_IMAGE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <BoundingBox x="0" y="0" width="396" height="396"/>
+      <Complication type="PHOTO_IMAGE">
+        <Group name="Current" x="0" y="0" width="396" height="396">
+          <ListConfiguration id="look">
+            <ListOption id="7"><PartImage name="Portrait" x="0" y="0" width="396" height="396"><Image resource="[COMPLICATION.PHOTO_IMAGE]"/></PartImage></ListOption>
+          </ListConfiguration>
+        </Group>
+      </Complication>
+      <Complication type="EMPTY">
+        <Group name="Fallback" x="0" y="0" width="396" height="396">
+          <ListConfiguration id="look">
+            <ListOption id="7"><PartImage name="Default" x="-4" y="63" width="404" height="404"><Image resource="lime"/></PartImage></ListOption>
+          </ListConfiguration>
+        </Group>
+      </Complication>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+    </ComplicationSlot>
     <DigitalClock x="106" y="26" width="184" height="58">
       <TimeText x="0" y="0" width="184" height="58" format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER">
         <Font family="SYNC_TO_DEVICE" size="41" weight="MEDIUM" color="#FFFFFF"/>
@@ -28,6 +48,11 @@
     </DigitalClock>
     <PartImage name="Key0" x="34" y="48" width="96" height="96"><Image resource="sky"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="CALENDAR"/><ScreenReader stringId="calendar_label"/></PartImage>
     <PartImage name="Key1" x="146" y="151" width="104" height="144"><Image resource="center"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="dev.takove.wristdots.dev/dev.takove.wristdots.HomeActivity"/><ScreenReader stringId="home_label"/></PartImage>
+    <PartDraw name="Contrast" x="0" y="0" width="396" height="396">
+      <Ellipse x="51" y="264" width="76" height="76"><Fill color="#66160E1A"/></Ellipse>
+      <Ellipse x="269" y="264" width="76" height="76"><Fill color="#66160E1A"/></Ellipse>
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+    </PartDraw>
     <PartImage name="Key2" x="41" y="254" width="96" height="96"><Image resource="chat"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="dev.takove.wristdots.dev/dev.takove.wristdots.FaceShortcut"/><ScreenReader stringId="chat_label"/></PartImage>
     <PartImage name="Key3" x="259" y="254" width="96" height="96"><Image resource="mic"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="dev.takove.wristdots.dev/dev.takove.wristdots.Dictate"/><ScreenReader stringId="dictate_label"/></PartImage>
     <PartImage name="Key4" x="266" y="48" width="96" height="96"><Image resource="phone"/><Variant mode="AMBIENT" target="alpha" value="0"/><Launch target="dev.takove.wristdots.dev/dev.takove.wristdots.WatchActivity"/><ScreenReader stringId="call_label"/></PartImage>

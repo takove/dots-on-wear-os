@@ -10,6 +10,14 @@ These instructions apply to setting up this release for its owner. Follow their 
 4. If the Android license or a debugging PIN is needed, give the owner the exact command for a terminal they control, in the correct folder. Have them compare the address, decide on the terms and type the code locally. Resume with `doctor`. Never request private codes, passwords, tokens, recovery codes or cookies in chat. Don't grant watch permissions, switch their face, or confirm a pairing on their behalf.
 5. Keep names, looks and language separate from routing. Give the owner a short recap in their language. Ask only for decisions you could not infer or that carry an external effect.
 
+## Pictures and pets
+
+- For **Just change my picture**, preserve all messaging, pairing, name and language settings. Run `doctor`, update the signed app in place with `install` if needed, then use `personalize` with only the selected picture argument. Skip account setup. For a first install use `start`. A repeated `start` keeps a previous profile.
+- If the owner chose a Dots look, `--look felipe` or their chosen name downloads six digest-checked public images directly from OpenAI’s image host. Never insert those files in source or redistribute them. Keep `--offline` for local images, local pets and built-in looks.
+- A browser crop has a random `weardots-xxxxxxxxxxxx.png` name. Pass that exact filename to `--avatar`. The helper checks the current folder and Downloads. If missing, ask for the specific file location. Avoid reading unrelated files, displaying the image in chat or uploading it to the Site. A raw screenshot can include private information. Prefer an owner-reviewed crop.
+- If the owner requests their current ChatGPT Work pet, use the official pets workflow when available. Match the active ID, use only an authorized export of that pet, and pass the selected bytes to `--avatar -` over a private binary pipe or use the approved local file. Keep expiring links out of commands, logs and prompts. Do not change the account’s pet. If no export is available, offer `python3 setup.py pets` and `--pet ID` for a local Codex pet. Ask which one if ambiguous. For a custom ChatGPT dot, request its image or an owner-cropped screenshot. Never read browser cookies or fetch private page assets.
+- The wearer approves each import. Report only the non-sensitive status from `doctor` and the confirmation receipt. Leave sharing a private image with watch faces to the owner.
+
 ## Use only the requested routes
 
 **Local.** Stop after verified installation and the optional appearance preview. Skip account, Site and Mac setup.

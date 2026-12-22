@@ -14,23 +14,25 @@ import java.util.Arrays;
  * exact Site hostname on the watch before any request.
  */
 public final class PairProvider extends ContentProvider {
-  interface Target {
+  interface Receiver {}
+
+  interface Target extends Receiver {
     void offer(String data);
   }
 
-  private static Target target;
+  private static Receiver target;
   private static long until;
   private static int epoch;
   private static boolean used;
 
-  static synchronized void listen(Target receiver) {
+  static synchronized void listen(Receiver receiver) {
     target = receiver;
     used = false;
     until = SystemClock.elapsedRealtime() + 120000;
     epoch++;
   }
 
-  static synchronized void close(Target receiver) {
+  static synchronized void close(Receiver receiver) {
     if (target == receiver) {
       target = null;
       epoch++;
@@ -44,21 +46,53 @@ public final class PairProvider extends ContentProvider {
   @Override
   public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
     final int turn;
+    final int ticket;
     synchronized (PairProvider.class) {
+      ticket = target instanceof PortraitActivity ? ((PortraitActivity) target).ticket() : 0;
+      String path = ticket > 0 ? ".setup/picture" : ".setup/pair";
       if (Binder.getCallingUid() != 2000
           || !"w".equals(mode)
-          || !("content://" + getContext().getPackageName() + ".setup/pair").equals(uri.toString())
+          || !("content://" + getContext().getPackageName() + path).equals(uri.toString())
           || !available()) throw new FileNotFoundException("Open Connect on the watch first");
       used = true;
       turn = epoch;
     }
     try {
       ParcelFileDescriptor[] ends = ParcelFileDescriptor.createPipe();
-      new Thread(() -> receive(ends[0], turn), "pair-read").start();
+      new Thread(
+              () -> {
+                if (ticket > 0) receivePicture(ends[0], turn, ticket);
+                else receive(ends[0], turn);
+              },
+              "pair-read")
+          .start();
       return ends[1];
     } catch (IOException e) {
       throw new FileNotFoundException("Could not open setup");
     }
+  }
+
+  private static void receivePicture(ParcelFileDescriptor pipe, int turn, int ticket) {
+    Portraits.Offer decoded = null;
+    try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(pipe)) {
+      decoded = Portraits.read(in, ticket);
+    } catch (Exception | OutOfMemoryError ignored) {
+      // Invalid or interrupted transfer. Never log user-supplied content.
+    }
+    Portraits.Offer offer = decoded;
+    new Handler(Looper.getMainLooper())
+        .post(
+            () -> {
+              PortraitActivity owner;
+              synchronized (PairProvider.class) {
+                if (turn != epoch
+                    || !(target instanceof PortraitActivity)
+                    || SystemClock.elapsedRealtime() >= until) return;
+                owner = (PortraitActivity) target;
+                target = null;
+              }
+              owner.preview(offer);
+            });
   }
 
   private static void receive(ParcelFileDescriptor pipe, int turn) {
@@ -83,7 +117,7 @@ public final class PairProvider extends ContentProvider {
               synchronized (PairProvider.class) {
                 if (epoch != turn || target == null || SystemClock.elapsedRealtime() >= until)
                   return;
-                Target callback = target;
+                Target callback = (Target) target;
                 target = null;
                 callback.offer(data);
               }
@@ -102,6 +136,9 @@ public final class PairProvider extends ContentProvider {
     out.putBoolean("speech", WristLink.speechEnabled(c));
     out.putBoolean("mac", MacLink.paired(c));
     out.putBoolean("waiting", available());
+    PortraitActivity.status(out);
+    out.putBoolean("hasPortrait", Portraits.hasMine(c));
+    out.putBoolean("hasDots", Portraits.hasDots(c));
     out.putInt("revision", Profile.revision());
     out.putLong("profile", c.getSharedPreferences("appearance", 0).getLong("updated", 0));
     return out;

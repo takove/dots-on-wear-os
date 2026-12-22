@@ -164,7 +164,7 @@ public final class WristActivity extends DialActivity {
     TextView head = label(status + "  ⚙", .135, .624, .218, 13, SOFT);
     on(head, say("Settings", "Ajustes") + ". " + status, this::settings);
     ImageView dot = new ImageView(this);
-    dot.setImageResource(DotStyle.compact(DotStyle.current(this)));
+    dot.setImageBitmap(DotStyle.bitmap(this, DotStyle.compact(DotStyle.current(this))));
     dot.setScaleType(ImageView.ScaleType.FIT_CENTER);
     put(dot, .5, .384, .471, .371);
     on(dot, say("Try a sample reply", "Probar una respuesta"), this::sample);
@@ -229,7 +229,7 @@ public final class WristActivity extends DialActivity {
         say(
             "Keeps 12 items. Saved notes never send automatically.",
             "Guarda 12 notas. No se envían solas."));
-    explain(m, "WearDots 0.2.0\n" + say("Community project", "Proyecto independiente"));
+    explain(m, "WearDots 0.3.0\n" + say("Community project", "Proyecto independiente"));
     row(m, say("Done", "Listo"), WHITE, this::home);
   }
 

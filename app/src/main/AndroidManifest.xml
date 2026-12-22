@@ -46,11 +46,18 @@
         <activity-alias android:name=".Dictate" android:targetActivity=".FaceShortcut" android:exported="true"/>
         <activity android:name=".ConnectActivity" android:theme="@style/AppTheme"
             android:exported="true" android:permission="android.permission.DUMP" android:excludeFromRecents="true"/>
+        <activity android:name=".PortraitActivity" android:theme="@style/AppTheme"
+            android:exported="true" android:permission="android.permission.DUMP" android:excludeFromRecents="true"/>
         <activity android:name=".WristActivity" android:exported="false" android:launchMode="singleTop" android:theme="@style/AppTheme"
             android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize"/>
         <service android:name=".ReplyService" android:exported="false" android:foregroundServiceType="shortService"/>
         <provider android:name=".PairProvider" android:authorities="${applicationId}.setup" android:exported="true"
             android:permission="android.permission.DUMP" android:grantUriPermissions="false"/>
+        <service android:name=".PortraitComplication" android:exported="true" android:label="@string/portrait_label" android:icon="@drawable/ic_chat" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/></intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="LARGE_IMAGE"/>
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0"/>
+        </service>
         <service android:name=".Shortcut$Chat" android:exported="true" android:label="WearDots · Chat" android:icon="@drawable/ic_chat" android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter><action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST"/></intent-filter>
             <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT,LONG_TEXT,ICON,SMALL_IMAGE"/>

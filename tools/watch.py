@@ -154,7 +154,7 @@ class Watch:
         )
         state = dict(
             re.findall(
-                r"\b(watch|mac|waiting|speech|profile|checkedAt|subscription)=(true|false|ready|unlinked|error|unknown|\d+)\b",
+                r"\b(watch|mac|waiting|speech|profile|checkedAt|subscription|portraitTicket|portraitState|hasPortrait|hasDots)=(true|false|ready|unlinked|error|unknown|\d+)\b",
                 raw,
             )
         )
@@ -165,6 +165,10 @@ class Watch:
         return {
             **{k: state[k] == "true" for k in ("watch", "mac", "waiting", "speech")},
             "profile": int(state.get("profile", "0")),
+            "portraitTicket": int(state.get("portraitTicket", "0")),
+            "portraitState": int(state.get("portraitState", "0")),
+            "hasPortrait": state.get("hasPortrait") == "true",
+            "hasDots": state.get("hasDots") == "true",
             "checkedAt": int(state.get("checkedAt", "0")),
             "subscription": state.get("subscription", "unknown"),
         }
@@ -201,7 +205,12 @@ class Watch:
 
     def start(self, cls, *args):
         activity = self.app + "/" + PKG + "." + cls
-        result = self.shell("am", "start", "-W", "-n", activity, *args)
+        # Shell activities may be task roots. Reusing that task can silently show Home
+        # instead of a fresh, single-use confirmation on the second import.
+        flags = (
+            ("--activity-multiple-task",) if cls in ("ConnectActivity", "PortraitActivity") else ()
+        )
+        result = self.shell("am", "start", "-W", *flags, "-n", activity, *args)
         if "Error:" in result or "Exception" in result or "Status: ok" not in result:
             raise SetupError("Open WearDots on the unlocked watch and retry.")
 

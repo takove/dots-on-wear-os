@@ -11,7 +11,7 @@ final class PetScene extends View {
   private final Paint bitmap = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
   private final Paint accent = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final RectF dst = new RectF();
-  private int style = -1;
+  private int style = -1, revision = -1;
   private boolean home, talking, hearing;
   private float base = .38f, extent = .433f, power;
   private Bitmap art;
@@ -38,12 +38,13 @@ final class PetScene extends View {
 
   void refresh() {
     int i = DotStyle.current(getContext());
-    if (style != i || art == null) load(i);
+    if (style != i || revision != Profile.revision() || art == null) load(i);
   }
 
   private void load(int i) {
     style = i;
-    int resource = DotStyle.ART[i];
+    revision = Profile.revision();
+    int resource = DotStyle.compact(i);
     art = DotStyle.bitmap(getContext(), resource);
     invalidate();
   }
@@ -82,7 +83,7 @@ final class PetScene extends View {
     int w = getWidth(), h = getHeight();
     float u = Math.min(w, h);
     if (home) {
-      int[] a = DotStyle.HERO;
+      int[] a = DotStyle.hero(style);
       float unit = u / 396;
       float x = (w - u) * .5f + a[0] * unit, y = (h - u) * .5f + a[1] * unit;
       dst.set(x, y, x + a[2] * unit, y + a[3] * unit);

@@ -2,20 +2,28 @@
 
 ## Verify the test build
 
-Compare the downloaded files with `SHA256SUMS` in the [0.2.0 release](https://github.com/takove/dots-on-wear-os/releases/tag/v0.2.0). Use `shasum -a 256` on macOS, `sha256sum` on Linux or `Get-FileHash` in PowerShell. The installer also checks each signed APK against [the release manifest](tools/release.json) and checks the installed copy on your watch.
+Compare the downloaded files with `SHA256SUMS` in the [0.3.0 release](https://github.com/takove/dots-on-wear-os/releases/tag/v0.3.0). Use `shasum -a 256` on macOS, `sha256sum` on Linux or `Get-FileHash` in PowerShell. The installer also checks each signed APK against [the release manifest](tools/release.json) and checks the installed copy on your watch.
 
 | Signed file | SHA-256 |
 | --- | --- |
-| `WearDots-0.2.0.apk` | `6bcc443f36f8bec0c34b7a53f89285e50232dc6270fa77e579d6fa06c96cc49f` |
-| `WearDots-Face-0.2.0.apk` | `cb23b4d17eedeffb1556d04ea5cc0dd5dd0f34d479ce65990f165bdef86dac04` |
+| `WearDots-0.3.0.apk` | `864de0c01b0911b97d9480a947e1c9df88a9531f53fb88794eef8aa1db64c7ea` |
+| `WearDots-Face-0.3.0.apk` | `9023ff83c0315ec088589849738c3c3e656c8a434ece9514c7ff4c093be295be` |
 
-Both `dev.takove.wristdots` and `dev.takove.wristdots.face` use the **WearDots Community Test** signer. This is also the signer of the 0.1.0 app. With Android SDK Build-Tools, run [apksigner](https://developer.android.com/tools/apksigner) on each APK, for example `apksigner verify --verbose --print-certs WearDots-0.2.0.apk`. The certificate SHA-256 fingerprint should be
+Both `dev.takove.wristdots` and `dev.takove.wristdots.face` use the **WearDots Community Test** signer. The same certificate was used for 0.1.0 and 0.2.0. With Android SDK Build-Tools, run [apksigner](https://developer.android.com/tools/apksigner) on each APK, for example `apksigner verify --verbose --print-certs WearDots-0.3.0.apk`. The certificate SHA-256 fingerprint should be
 
 ```text
 d28a0d40c3a74b097ed4346ad4a543019237302f9530f901a2356eaeae721b79
 ```
 
 A locally built debug APK has a different signer and a package ending in `.dev`. Inspect the release and scripts before running them. Checksums on the same host help detect file damage and version mix-ups. These test builds have not had an independent security audit.
+
+## Pictures and pets
+
+- **My own** decodes the selected picture in the browser. It creates a cropped PNG with a random name, strips original image metadata and leaves the file in your downloads when you choose to save. Review the visible area first. Remove unwanted downloads yourself, including copies synced by your operating system. The preview does not place the picture, its original filename or a pet ID in the URL.
+- **Dots** and direct Dots preview links request public images from `images.ctfassets.net` without credentials or a referrer. This exposes ordinary connection information, including your IP address, to the image host. The installer requests the set only for an explicit Dots import. It refuses redirects and verifies all six hashes. The app checks those hashes again. Local pet and file imports need no image service.
+- The helper checks the installed package before transfer. The Android shell sends one framed offer over ADB to a foreground setup screen. The ticket ties the offer to the current preview. The Android shell permission and device pairing control access. No filename or source path goes to the watch. File and pipe imports send the selected file in full. For sensitive screenshots, send only a reviewed crop. There is no picture upload to GitHub, a relay or your dot by WearDots.
+- After confirmation the app keeps the six public images or one normalized personal still, depending on your choice. Your picture is encrypted with an Android Keystore key. The watch keeps no original pet sheet or full-resolution photo on disk. Imported pictures remain until replaced, removed in **Pictures & pets**, or erased with app data. An appearance change never changes a message destination.
+- A watch face is visible to others. **Show on faces** allows compatible faces using **WearDots · Portrait** to display and cache the current personal picture. Previews use a built-in look. **Hide on faces**, removal and replacement stop new sharing. A watch face or system cache may retain previous images.
 
 ## On the watch
 

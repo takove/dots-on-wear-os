@@ -2,7 +2,7 @@
 
 [Español](README.es.md#instalación-manual) · [Interactive setup picker](https://takove.github.io/dots-on-wear-os/) · [For Codex](AGENTS.md)
 
-Start on the computer that can reach your watch. Use the [full 0.2.0 kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.2.0/Dots-on-Wear-OS-0.2.0.zip) or the [tagged source](https://github.com/takove/dots-on-wear-os/tree/v0.2.0). The full kit includes both APKs. A source checkout fetches them from the same GitHub release and checks their hashes. Neither path needs Android Studio.
+Start on the computer that can reach your watch. Use the [full 0.3.0 kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.3.0/Dots-on-Wear-OS-0.3.0.zip) or the [tagged source](https://github.com/takove/dots-on-wear-os/tree/v0.3.0). The full kit includes both APKs. A source checkout fetches them from the same GitHub release and checks their hashes. Neither path needs Android Studio.
 
 ## 1. Install once
 
@@ -32,7 +32,7 @@ The app opens with a character and four buttons. Tap the lower-left button to tr
 
 Wear OS 3+ can run the app. The installer adds the matching face on Wear OS 4+ unless you pass `--no-face`. Hold the current watch face and choose **WearDots** in the face picker. The face has its own look setting. It opens the app, chat, microphone prompt and call controls. You can also add WearDots complications to another compatible face.
 
-Updating from 0.1.0? Keep the old app installed. The installer updates the same package in place and verifies its bytes on the watch. If Android refuses a signature change, stop and check [the certificate](SECURITY.md). Uninstalling would erase your notes.
+Updating an earlier release? Keep the old app installed. The installer updates the same package in place and verifies its bytes on the watch. If Android refuses a signature change, stop and check [the certificate](SECURITY.md). Uninstalling would erase your notes.
 
 ## 2. Pick your connection
 
@@ -59,12 +59,45 @@ To change that profile later, send a new preview. Confirm the name, character an
 python3 setup.py personalize --name Luna --look nova --language es
 ```
 
-- `--look` accepts `lime`, `pearl`, `tide`, `bloom`, `ember`, `nova` or `pip`. You can also hold the character on the watch.
+- The seven built-in choices for `--look` are `lime`, `pearl`, `tide`, `bloom`, `ember`, `nova` and `pip`. See [Pictures and pets](#pictures-and-pets) for the six optional Dots portraits and custom images.
 - `--name` is a local display name of up to 18 characters. It does not choose or rename a dot in ChatGPT. Omit private details from command lines.
 - `--language` accepts `auto`, `en` and `es`. The watch's installed recognition service determines dictation support. Voice notes sent to the speech-enabled Site support Spanish and English separately from system dictation. The interface follows the watch or per-app language.
 - **Settings → Sound & alerts** controls alerts, reading volume, call volume and a one-hour Night mode. Check installed voices if a message won't play.
 - In a chat, tap a bubble to read it. If you minimize a draft, tap **Continue draft** to review, then tap the text to edit. The keyboard stays out of the way until you need it.
 - Recording and dictation have separate purposes. With speech enabled in **Watch**, tap the mic to record or hold to dictate. Reverse that preference in Settings. **Mic · Watch** lets the home or face shortcut use Watch even if you last opened ChatGPT.
+
+## Pictures and pets
+
+Open [the picker](https://takove.github.io/dots-on-wear-os/?look=mine) or `Demo.html` in the kit. Choose one source. You can do this before connecting an account.
+
+| What you want | How to get it |
+| --- | --- |
+| [A Dots portrait](https://takove.github.io/dots-on-wear-os/?look=alfred) | Choose **Dots** and a portrait. The six `--look` values are `felipe`, `blossie`, `iggy`, `todd`, `alfred` and `jojo`. Preview and installation need internet on the computer for these pictures. The watch can switch between them offline. |
+| Your own ChatGPT dot | Open your dot’s profile in ChatGPT. Copy its picture or take a screenshot. Use **My own** to paste, drop or choose it. Zoom in to leave out messages. Try **Remove plain background** if the picture has a solid border. Inspect the crop and choose **Save crop & preview**. |
+| A photo, avatar or exported pet | The editor accepts PNG, JPEG and WebP up to 20 MiB and 60 megapixels. Drag or use arrow keys to position. For transparent pet sheets at 1536 × 1872 or 1536 × 2288, select a still pose. Only the 384 × 384 PNG is saved to Downloads. |
+| An active ChatGPT Work pet or local Codex pet | Choose **My own → Use my current pet with Codex**. When your agent has the official pet tools, it can resolve the active pet and use its export if available. Otherwise select a local pet or give it an image. A Work pet is separate from the dot in your ChatGPT conversation. |
+
+Choose **Set up with Codex** and your route. The prompt for a saved crop refers only to its random filename. If you saved it on another device, move just the crop to the computer running setup. For an existing installation use **Just change my picture**. No new Site, extension or chat connection is required.
+
+### Terminal option
+
+Each command below is a separate example. Use `start` for a new installation. On an older release, run `python3 setup.py install` from the new kit before `personalize`. Keep the watch awake and unlocked, off the charger if it shows a charging screen.
+
+```sh
+python3 setup.py start --look felipe --language auto
+python3 setup.py personalize --look alfred
+python3 setup.py personalize --avatar "/path/to/my-picture.png" --offline
+python3 setup.py pets
+python3 setup.py personalize --pet my-pet --offline
+```
+
+- Use only one of `--look`, `--avatar` and `--pet` at a time. For example, replace `my-pet` with an ID from `pets`. Local Codex pets live in the `pets` folder inside `CODEX_HOME`, which defaults to `~/.codex`. An agent can pipe one authorized image as binary stdin to `--avatar -`. Do not paste a link or credentials there.
+- Direct file import sends the selected file to the watch for processing. For screenshots with other content, use the editor first. For direct pet sheets, WearDots picks the neutral still when present or the first idle frame. The watch keeps one personal picture, plus any imported Dots collection and all built-in looks.
+- Check the preview on your watch and tap **Confirm**. Canceling leaves the current picture in place. A picture-only import keeps your name and dictation language. A repeated `start` preserves an existing profile. To replace a picture, use `personalize`. The watch does not sign into ChatGPT or track subsequent avatar changes.
+- Hold the character to open the picker. Tap the top button to change sets. Swipe left or right on the home screen to cycle through all installed pictures. **Settings → Connections → Pictures & pets** lets you remove your picture or the Dots collection.
+- On Wear OS 4+, edit the WearDots face. Under **Look**, select **From app**. Use the crown or bezel on supported watches. If needed, select **WearDots · Portrait** under Complications. Other faces need a photo slot. Personal pictures default to hidden on faces. Use **Pictures & pets → Show on faces** to share the current picture with compatible faces. Replacing it resets this choice.
+
+See [Privacy and verification](SECURITY.md) and [Artwork credits](THIRD_PARTY.md).
 
 ## If you get stuck
 

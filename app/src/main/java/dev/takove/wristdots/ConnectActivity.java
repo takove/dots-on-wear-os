@@ -110,6 +110,11 @@ public final class ConnectActivity extends DialActivity implements PairProvider.
     row(page, say("Personalize", "Personalizar"), WHITE, () -> begin("profile"));
     row(
         page,
+        say("Pictures & pets", "Fotos y mascotas"),
+        WHITE,
+        () -> startActivity(new Intent(this, PortraitActivity.class)));
+    row(
+        page,
         say("Local notes", "Notas locales"),
         WHITE,
         () -> startActivity(new Intent(this, WristActivity.class)));

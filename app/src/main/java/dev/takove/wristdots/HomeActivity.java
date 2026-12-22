@@ -132,7 +132,7 @@ public final class HomeActivity extends Activity {
     DotStyle.set(this, index);
     closePicker();
     scene.refresh();
-    scene.announceForAccessibility(DotStyle.NAME[index]);
+    scene.announceForAccessibility(DotStyle.name(index));
   }
 
   private void closePicker() {
@@ -203,9 +203,7 @@ public final class HomeActivity extends Activity {
             v.setPressed(false);
             if (picker == null && Math.max(Math.abs(dx), Math.abs(dy)) > dp(this, 27)) {
               if (Math.abs(dx) > Math.abs(dy)) {
-                int count = DotStyle.ART.length;
-                int now = DotStyle.current(this);
-                choose((now + (dx < 0 ? 1 : -1) + count) % count);
+                choose(DotStyle.next(this, dx < 0 ? 1 : -1));
               } else if (dy < 0) looks();
             }
             return true;
@@ -351,6 +349,7 @@ public final class HomeActivity extends Activity {
     pressed = null;
     root.removeCallbacks(update);
     MessageAlert.prefs(this).unregisterOnSharedPreferenceChangeListener(alerts);
+    closePicker();
     super.onPause();
   }
 }

@@ -20,7 +20,7 @@ Use a Gradle-compatible JDK with Java 17 support, Android SDK 36 and the checked
 ./gradlew :app:assembleDebug :face:assembleDebug :app:assembleDebugAndroidTest
 ./gradlew :app:lintDebug :face:lintDebug
 ./tools/check-core.sh
-python3 -B -m unittest tools.test_setup
+python3 -B -m unittest tools.test_setup tools.test_portrait
 ```
 
 On Windows use `gradlew.bat` and `py -3`. Run the shell suites in a compatible POSIX environment. For local debug APKs run `python3 setup.py install --dev --offline --serial SERIAL`. This uses the outputs in `app/build/outputs/apk/debug` and `face/build/outputs/apk/debug`. Use `--dev` on each subsequent watch command. Debug packages end in `.dev` and do not replace the signed release. The app runs on Wear OS 3+ and the face on Wear OS 4+.
@@ -57,6 +57,18 @@ node tests/solo.cjs
 ### Artwork and preview
 
 The checked-in WebP assets are ready to build. Optional regeneration uses `node tools/portraits.cjs` with Sharp 0.34+ available to Node. This rewrites the derived character images and watch-face preview. Open `docs/index.html` to try the demo. It uses local assets, synthetic messages and animation. Its setup picker generates a prompt in the selected language and never provisions an account. Test both languages at phone and desktop sizes, including the no-clipboard fallback.
+
+## Portrait import and verification
+
+The release has no OpenAI portrait binaries. Keep [docs/dots.js](docs/dots.js) in JSON-compatible declaration form. The preview, Python allowlist and Android digests use the same order. After changing any entry, check the source, digest and artwork rights. A changed digest must stop import. Keep browser crops and sample sheets outside Git.
+
+The optional editor takes a single image or a transparent 8-column sheet with 192 × 208 cells and 9 or 11 rows. The eleven-row format can provide a neutral pose at column seven of the first row. The browser offers additional poses. The watch extracts a single still and never needs the original filename. To test, use synthetic art and a disposable emulator. Check cancel, confirmation, same-slot replacement, swipe order, removal, the watch face permission and the offline fallback.
+
+## Evidence for 0.3.0
+
+- The installer suite checks source hashes, single-use transfer, hostile filenames, offline choices and repeated previews. Both languages were exercised across the setup choices and dictation preferences.
+- The round emulator suite covers 320, 396 and 450 pixel displays. Portrait checks include both sheet layouts, blank and malformed data, replacement, face consent and encrypted persistence. The Watch Face Format 1 XML was validated, and the face was exercised in the Wear OS emulator’s editor.
+- The optional relay, simulated Mac bridge and browser demo tests run independently. Live calls, real account pet export and physical watch performance remain separate checks.
 
 ## Evidence for 0.2.0
 

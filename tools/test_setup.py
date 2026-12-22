@@ -139,7 +139,14 @@ class DeviceTests(unittest.TestCase):
         res = watch.ROOT / "face/src"
         release = (res / "main/res/raw/watchface.xml").read_text()
         debug = (res / "debug/res/raw/watchface.xml").read_text()
-        self.assertEqual(release.count(watch.PKG + "/"), 4)
+        self.assertEqual(release.count('<Launch target="' + watch.PKG + "/"), 4)
+        self.assertEqual(
+            release.count(
+                'primaryProvider="' + watch.PKG + "/" + watch.PKG + '.PortraitComplication"'
+            ),
+            1,
+        )
+        self.assertIn('resource="[COMPLICATION.PHOTO_IMAGE]"', release)
         self.assertEqual(debug, release.replace(watch.PKG + "/", watch.PKG + ".dev/"))
 
     def test_fresh_subscription_status_only(self):

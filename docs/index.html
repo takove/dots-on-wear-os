@@ -10,7 +10,7 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+      content="default-src 'none'; img-src 'self' data: blob: https://images.ctfassets.net/8su2tbn87fck/; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
     />
     <title>Dots on Wear OS · WearDots</title>
     <link rel="canonical" href="https://takove.github.io/dots-on-wear-os/" />
@@ -27,8 +27,10 @@
     <meta name="twitter:description" content="Try the watch demo in English or Spanish. No account or microphone needed." />
     <meta name="twitter:image" content="https://takove.github.io/dots-on-wear-os/preview.png" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="demo.css?v=0.2.0" />
-    <script defer src="demo.js?v=0.2.0"></script>
+    <link rel="stylesheet" href="demo.css?v=0.3.0" />
+    <script defer src="dots.js?v=0.3.0"></script>
+    <script defer src="picture.js?v=0.3.0"></script>
+    <script defer src="demo.js?v=0.3.0"></script>
   </head>
   <body>
     <div class="page">
@@ -54,13 +56,19 @@
             <p class="story" data-t="story">I wanted to talk to my dot from my Galaxy Watch4. So I built this.</p>
           </div>
           <div class="choices">
+            <div class="collections" role="group" id="collections" aria-label="Portrait sets">
+              <button id="originals" aria-pressed="true">WearDots</button>
+              <button id="dots" aria-pressed="false">Dots<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></svg></button>
+              <button id="own" aria-pressed="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-t="myOwn">My own</span></button>
+            </div>
             <div id="looks" role="group" aria-label="Choose a look"></div>
+            <div id="sourceNote" role="status" hidden></div>
             <div class="actions">
               <button class="try" id="install">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
                 <span data-t="install">Set up with Codex</span>
               </button>
-              <a class="install" id="kit" href="https://github.com/takove/dots-on-wear-os/releases/download/v0.2.0/Dots-on-Wear-OS-0.2.0.zip">
+              <a class="install" id="kit" href="https://github.com/takove/dots-on-wear-os/releases/download/v0.3.0/Dots-on-Wear-OS-0.3.0.zip">
                 <span data-t="download">Download kit</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 20h16"/></svg>
               </a>
@@ -108,9 +116,60 @@
         </button>
       </footer>
     </div>
+    <dialog id="studio" aria-labelledby="studioTitle">
+      <div class="guide-top">
+        <span class="edition">WearDots &nbsp; · &nbsp; <span data-t="studioSection">My picture</span></span>
+        <button class="close" id="closeStudio" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
+      <h2 id="studioTitle" data-t="studioTitle">Bring your own</h2>
+      <div id="studioStart">
+        <p data-t="studioHelp">Use your Dot’s picture, a screenshot, a photo or an exported pet sheet. Crop it here on your device.</p>
+        <button id="drop" class="drop">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="5"/><circle cx="11" cy="12" r="2.3"/><path d="m4 24 7-6 5 4 7-8 6 7"/></svg>
+          <strong data-t="pickFile">Choose a picture</strong>
+          <span data-t="dropHint">Or drop or paste it here</span>
+          <small>PNG · WebP · JPEG · 20 MiB</small>
+        </button>
+        <button class="currentPet" id="currentPet">
+         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V4l6 4h4l6-4v7c3 7-2 10-8 10s-11-3-8-10Z"/><path d="M8.5 12v2m7-2v2"/></svg>
+         <span data-t="usePet">Use my current pet with Codex</span>
+         <span aria-hidden="true">›</span>
+        </button>
+        <p class="tip" data-t="petHelp">For a ChatGPT Work pet or a pet installed in Codex. You’ll confirm the picture on your watch.</p>
+      </div>
+      <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp" hidden />
+      <div id="editor" hidden>
+        <p id="editorHelp"></p>
+        <div class="workspace">
+          <canvas id="crop" width="384" height="384" tabindex="0" role="img" aria-label="Crop preview"></canvas>
+        </div>
+        <div id="cropTools">
+          <button id="zoomOut" aria-label="Zoom out">−</button>
+          <input type="range" min="0" max="100" step="1" value="28" id="zoom" aria-label="Zoom"/>
+          <button id="zoomIn" aria-label="Zoom in">+</button>
+          <button id="rotate" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a8.5 8.5 0 1 0 .4 5M20 3v6h-6"/></svg></button>
+        </div>
+        <div id="poseControls" hidden>
+          <button id="prevPose">‹</button>
+          <span id="poseLabel" role="status"></span>
+          <button id="nextPose">›</button>
+        </div>
+        <div class="cropMore">
+          <button id="replace" data-t="replace">Change file</button>
+          <label><input type="checkbox" id="roundCrop" checked /><span data-t="circleCrop">Circle crop</span></label>
+          <button id="resetCrop" data-t="reset">Reset</button>
+        </div>
+        <label class="cutout"><input type="checkbox" id="cutout" /><span data-t="cutout">Remove plain background</span></label>
+        <button class="try" id="accept" data-t="savePreview">Save crop &amp; preview</button>
+        <p class="tip" data-t="saveHelp">Saves only the visible crop to your downloads. Keep it there for setup.</p>
+      </div>
+      <p id="imageStatus" role="status" hidden></p>
+    </dialog>
     <dialog id="guide" aria-labelledby="modalTitle">
       <div class="guide-top">
-        <span class="edition">WearDots &nbsp; · &nbsp; 0.2.0</span>
+        <span class="edition">WearDots &nbsp; · &nbsp; 0.3.0</span>
         <button class="close" id="close" aria-label="Close">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
         </button>

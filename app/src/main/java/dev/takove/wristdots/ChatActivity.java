@@ -123,11 +123,12 @@ public final class ChatActivity extends Activity {
 
   private ImageButton middle;
   private ImageButton dock, call;
-  private int style;
+  private int style, lookRevision = -1;
 
   private void updateLook() {
     int next = DotStyle.current(this);
-    if (style != next) {
+    if (style != next || lookRevision != Profile.revision()) {
+      lookRevision = Profile.revision();
       style = next;
       dock.setImageBitmap(DotStyle.bitmap(this, DotStyle.compact(next)));
       if (composing) updateSubmit();

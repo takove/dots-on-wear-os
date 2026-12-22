@@ -4,6 +4,28 @@ const $ = (id) => document.getElementById(id);
 const face = $("face");
 const translations = {
   source: ["Source code", "Código"],
+  myOwn: ["My own", "El mío"],
+  studioSection: ["My picture", "Mi imagen"],
+  studioTitle: ["Bring your own", "Usa el tuyo"],
+  studioHelp: [
+    "Use your Dot’s picture, a screenshot, a photo or an exported pet sheet. Crop it here on your device.",
+    "Elige una imagen de tu dot, una captura de pantalla, una foto o la hoja de tu mascota. Recórtala aquí sin subirla.",
+  ],
+  pickFile: ["Choose a picture", "Elegir imagen"],
+  dropHint: ["Or drop or paste it here", "O arrástrala o pégala aquí"],
+  usePet: ["Use my current pet with Codex", "Usar mi mascota con Codex"],
+  petHelp: [
+    "For a ChatGPT Work pet or a pet installed in Codex. You’ll confirm the picture on your watch.",
+    "Para una mascota de ChatGPT Work o de Codex. Confirma la imagen en el reloj.",
+  ],
+  replace: ["Change file", "Otra foto"],
+  circleCrop: ["Circle crop", "Círculo"],
+  cutout: ["Remove plain background", "Quitar fondo liso"],
+  savePreview: ["Save crop & preview", "Guardar y probar"],
+  saveHelp: [
+    "Saves only the visible crop to your downloads. Keep it there for setup.",
+    "Solo el recorte visible se guardará en Descargas. Déjalo ahí para la instalación.",
+  ],
   by: ["A watch experiment by @takove", "Un experimento de @takove"],
   on: ["on", "en"],
   story: [
@@ -73,12 +95,12 @@ function icon(name) {
   );
 }
 const repo = "https://github.com/takove/dots-on-wear-os";
-const version = "0.2.0";
+const version = "0.3.0";
 
 const packaged = document.documentElement.dataset.delivery === "local";
 const guidePath = (path) =>
   packaged ? path : repo + "/blob/v" + version + "/" + path;
-const portraits = ["lime", "pearl", "tide", "bloom", "ember", "nova", "pip"];
+const originals = ["lime", "pearl", "tide", "bloom", "ember", "nova", "pip"];
 const colors = [
   "#c6fa69",
   "#f0e8fe",
@@ -87,21 +109,56 @@ const colors = [
   "#ffcd69",
   "#c7b2ff",
   "#8ae9dd",
+  "#77c9ff",
+  "#f1f0ea",
+  "#ff91e8",
+  "#d1fa62",
+  "#ffd752",
+  "#ffa5e9",
+  "#b8e6f1",
 ];
 const assets = Object.fromEntries(
-  portraits.map((look) => [look, "looks/" + look + ".webp"]),
+  originals.map((look) => [look, "looks/" + look + ".webp"]),
 );
 const params = new URLSearchParams(location.search);
-let index = Math.max(0, portraits.indexOf(params.get("look")));
+const imported = Object.keys(dotSources);
+const portraits = [...originals, ...imported, "mine"];
+const mine = portraits.length - 1;
+const firstDot = originals.length;
+const remote = (i) => i >= firstDot && i < mine;
+const deepLink = params.get("look");
+const requestedLook = portraits.indexOf(deepLink);
+let index = requestedLook < 0 || requestedLook === mine ? 0 : requestedLook;
+let lastOriginal = index < firstDot ? index : 0,
+  lastDot = remote(index) ? index : firstDot;
+let personal = null,
+  currentPet = false,
+  unavailable = false;
 let muted = false,
   volume = 4,
   hear = false,
   desktop = false;
 const lookName = (i) =>
-  portraits[i].charAt(0).toUpperCase() + portraits[i].slice(1);
+  i === mine
+    ? t("My picture", "Mi imagen")
+    : portraits[i].charAt(0).toUpperCase() + portraits[i].slice(1);
 function art(i = index) {
   const element = document.createElement("img");
-  element.src = assets[portraits[i]];
+  if (remote(i)) {
+    element.crossOrigin = "anonymous";
+    element.referrerPolicy = "no-referrer";
+    element.dataset.source = "dots";
+    element.onerror = () => {
+      if (!element.isConnected || !remote(index)) return;
+      unavailable = true;
+      if ($("guide").open) $("guide").close();
+      choose(lastOriginal);
+    };
+    element.src = dotSources[portraits[i]].url;
+  } else if (i === mine && personal) {
+    element.src = personal.url;
+    element.dataset.source = "user";
+  } else element.src = assets[portraits[i]];
   element.alt = "";
   element.draggable = false;
   return element;
@@ -110,26 +167,104 @@ function updateLink() {
   if (!["https:", "http:"].includes(location.protocol)) return;
   const next = new URL(location.href);
   next.searchParams.set("lang", language);
-  next.searchParams.set("look", portraits[index]);
+  if (index === mine) next.searchParams.delete("look");
+  else next.searchParams.set("look", portraits[index]);
   history.replaceState(null, "", next);
 }
+function group(i = index) {
+  return i === mine ? "own" : remote(i) ? "dots" : "originals";
+}
+function choices() {
+  return portraits.map((_, i) => i).filter((i) => group(i) === group());
+}
+function step(direction) {
+  let list = choices();
+  if (index === mine) list = [...originals.map((_, i) => i), mine];
+  choose(list[(list.indexOf(index) + direction + list.length) % list.length]);
+}
 function choose(i) {
+  const changed = group(i) !== group();
+  currentPet = false;
   index = i;
-  paint();
+  if (remote(i)) lastDot = i;
+  if (i < firstDot) lastOriginal = i;
+  if (changed) lookButtons();
+  else paint();
   updateLink();
   home();
 }
+function download() {
+  if (!personal) return;
+  const a = document.createElement("a");
+  a.href = personal.url;
+  a.download = personal.name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
 function paint() {
-  for (const [i, button] of [...$("looks").children].entries())
-    button.setAttribute("aria-pressed", String(i === index));
+  for (const button of $("looks").querySelectorAll(".option"))
+    button.setAttribute(
+      "aria-pressed",
+      String(+button.dataset.index === index),
+    );
+  for (const id of ["originals", "dots", "own"])
+    $(id).setAttribute("aria-pressed", String(group() === id));
   document.documentElement.style.setProperty("--accent", colors[index]);
+  const note = $("sourceNote");
+  note.replaceChildren();
+  note.hidden = !unavailable && !remote(index) && index !== mine;
+  if (unavailable) {
+    note.textContent = t(
+      "Dots didn’t load. Check your connection or use your own picture.",
+      "No se cargaron los Dots. Revisa tu conexión o elige una foto.",
+    );
+  } else if (remote(index)) {
+    note.append(lookName(index) + " · ");
+    const credit = element(
+      "a",
+      "",
+      t("Artwork from OpenAI", "Ilustración de OpenAI"),
+      note,
+    );
+    credit.href = "https://chatgpt.com/dots/";
+    credit.target = "_blank";
+    credit.rel = "noreferrer noopener";
+  } else if (index === mine) {
+    note.textContent = t(
+      "Only your crop was saved. Keep it in Downloads.",
+      "Solo se guardó tu recorte. Déjalo en Descargas.",
+    );
+  }
 }
 function lookButtons() {
-  for (let i = 0; i < portraits.length; i++) {
-    const b = button(null, () => choose(i), "option", $("looks"));
+  const bar = $("looks");
+  bar.replaceChildren();
+  for (const i of choices()) {
+    const b = button(
+      null,
+      () => (i === mine ? studio.show() : choose(i)),
+      "option",
+      bar,
+    );
+    b.dataset.index = i;
     b.setAttribute("aria-label", lookName(i));
     b.title = lookName(i);
     b.append(art(i));
+  }
+  if (index === mine) {
+    button(t("Change", "Cambiar"), studio.show, "fileAction", bar);
+    button(t("Save PNG", "Guardar PNG"), download, "fileAction", bar);
+    button(
+      t("Remove", "Quitar"),
+      () => {
+        personal = null;
+        choose(lastOriginal);
+        $("originals").focus();
+      },
+      "fileAction",
+      bar,
+    );
   }
   paint();
 }
@@ -208,9 +343,9 @@ function clock() {
     hour12: false,
   });
 }
-function scene(title, action, x, y, css) {
+function scene(title, action, x, y, css, i = index) {
   const el = place(button(null, action, css), y, x);
-  el.append(art());
+  el.append(art(i));
   el.setAttribute("aria-label", title);
   return el;
 }
@@ -234,6 +369,19 @@ function home() {
     66.9,
     "hero",
   );
+  if (index >= firstDot) {
+    const [top, size] = [
+      [79, 348],
+      [62, 390],
+      [75, 326],
+      [87, 330],
+      [78, 306],
+      [38, 406],
+      [82, 294],
+    ][index - firstDot];
+    hero.style.top = (top + size / 2) / 3.96 + "%";
+    hero.style.width = hero.style.height = size / 3.96 + "%";
+  }
   let first = null;
   hero.onpointerdown = (e) => {
     first = [e.clientX, e.clientY];
@@ -249,7 +397,7 @@ function home() {
     first = null;
     if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
       hero.onclick = null;
-      choose((index + (dx < 0 ? 1 : 6)) % 7);
+      step(dx < 0 ? 1 : -1);
     } else if (dy < -38) {
       hero.onclick = null;
       picker();
@@ -287,13 +435,26 @@ function picker() {
     home,
     "back",
   );
-  label(t("Your dot", "Tu dot"), 11, "meta");
-  for (let i = 0; i < 7; i++) {
-    const x = [36.4, 63.6, 23.2, 50, 76.8, 36.4, 63.6][i];
-    const y = i < 2 ? 29.2 : i < 5 ? 54.8 : 80.4;
-    const el = scene(lookName(i), () => choose(i), x, y, "pick");
+  const list = choices();
+  label(
+    index === mine
+      ? lookName(index)
+      : remote(index)
+        ? "Dots"
+        : t("Your dot", "Tu dot"),
+    11,
+    "meta",
+  );
+  list.forEach((i, n) => {
+    const x =
+      list.length === 1 || (list.length === 6 && n === 5)
+        ? 50
+        : [36.4, 63.6, 23.2, 50, 76.8, 36.4, 63.6][n];
+    const y = list.length === 1 ? 53 : n < 2 ? 29.2 : n < 5 ? 54.8 : 80.4;
+    const el = scene(lookName(i), () => choose(i), x, y, "pick", i);
+    if (list.length === 1) el.style.width = "58%";
     el.setAttribute("aria-pressed", String(i === index));
-  }
+  });
 }
 function routes() {
   begin(
@@ -915,6 +1076,10 @@ function inbox() {
 function installPrompt(mode, languageChoice) {
   const repoUrl = repo + "/tree/v" + version;
   const options = {
+    picture: t(
+      "Only update the picture on my existing watch. Keep my accounts, connections, name and voice settings as they are.",
+      "Cambia solo la imagen en mi reloj. Conserva las cuentas, conexiones, nombre y ajustes de voz.",
+    ),
     watch: t(
       "Prioritize messaging without a Mac. Include private voice notes if supported.",
       "Prioriza los mensajes sin Mac. Incluye notas de voz privadas si son compatibles.",
@@ -936,11 +1101,14 @@ function installPrompt(mode, languageChoice) {
       "Instala solo la app sin conexión y la esfera compatible. No conectes ninguna cuenta.",
     ),
   };
+  const selection = currentPet
+    ? "--avatar -"
+    : index === mine
+      ? "--avatar " + personal.name
+      : "--look " + portraits[index];
   const start =
-    "python3 setup.py start --look " +
-    portraits[index] +
-    " --language " +
-    languageChoice;
+    "python3 setup.py start " + selection + " --language " + languageChoice;
+  const update = "python3 setup.py personalize " + selection;
   return [
     t(
       "Help me set up WearDots on my own Wear OS watch from " + repoUrl + ".",
@@ -953,29 +1121,64 @@ function installPrompt(mode, languageChoice) {
       "Usa esa versión, lee SETUP.md y AGENTS.md y empieza con python3 setup.py doctor --json.",
     ),
     options[mode],
-    t(
-      "Use the " +
-        lookName(index) +
-        " look and " +
-        { auto: "automatic English/Spanish", en: "English", es: "Spanish" }[
-          languageChoice
-        ] +
-        " dictation.",
-      "Quiero el diseño " +
-        lookName(index) +
-        " y dictado " +
-        {
-          auto: "automático en inglés y español",
-          en: "en inglés",
-          es: "en español",
-        }[languageChoice] +
-        ".",
-    ),
-    t(
-      "Run `" + start + "` or adapt it to my computer. Verify the result.",
-      "Ejecuta `" + start + "` o adáptalo a mi equipo. Verifica el resultado.",
-    ),
-    mode === "local"
+    currentPet
+      ? t(
+          "Use my current pet. If available, resolve the active ChatGPT Work pet using its official pets tools and use its permitted sprite export. Otherwise offer local IDs from `python3 setup.py pets`. Ask if ambiguous. Use --pet ID for a local pet or pipe only the selected sheet into --avatar -. Keep any download link private. Do not change my active pet.",
+          "Usa mi mascota actual. Si puedes, busca la mascota activa de ChatGPT Work con sus herramientas oficiales y usa su hoja exportada si está permitido. Si no, ofrece los ID locales de `python3 setup.py pets`. Si hay dudas, pregúntame. Usa --pet ID para una mascota local o envía solo su hoja a --avatar - por entrada estándar. Mantén privado el enlace. No cambies mi mascota activa.",
+        )
+      : index === mine
+        ? t(
+            "Use only my saved crop " +
+              personal.name +
+              " from Downloads. Ask for its location if needed. Never upload my picture.",
+            "Usa solo mi recorte " +
+              personal.name +
+              " de Descargas. Pregunta su ubicación si hace falta. No subas mi foto.",
+          )
+        : t(
+            "Use " +
+              lookName(index) +
+              "." +
+              (remote(index)
+                ? " Download the six verified portraits from OpenAI’s public image host for this watch."
+                : ""),
+            "Usa " +
+              lookName(index) +
+              "." +
+              (remote(index)
+                ? " Descarga los seis retratos verificados del servidor público de OpenAI para este reloj."
+                : ""),
+          ),
+    mode === "picture"
+      ? t(
+          "If needed, update the signed app in place with `python3 setup.py install`. Run `" +
+            update +
+            "` for my watch. I’ll confirm on the watch. Verify that it saved.",
+          "Si hace falta, actualiza la app firmada sin desinstalarla con `python3 setup.py install`. Ejecuta `" +
+            update +
+            "` en mi reloj. Yo confirmo en el reloj. Verifica que se guardó.",
+        )
+      : t(
+          "Run `" +
+            start +
+            "` or adapt it to my computer. " +
+            (index >= firstDot || currentPet
+              ? "If it keeps an existing profile, use `" +
+                update +
+                "` to update only the picture. "
+              : "") +
+            "Leave confirmation to me on the watch. Verify the result.",
+          "Ejecuta `" +
+            start +
+            "` o adáptalo a mi equipo. " +
+            (index >= firstDot || currentPet
+              ? "Si conserva el perfil actual, usa `" +
+                update +
+                "` para cambiar solo la imagen. "
+              : "") +
+            "Yo confirmo en el reloj. Verifica el resultado.",
+        ),
+    mode === "local" || mode === "picture"
       ? t(
           "Keep pairing codes in my own terminal.",
           "Deja el código de enlace en mi terminal.",
@@ -1005,9 +1208,45 @@ function showGuide(install) {
   const path = guidePath(language === "es" ? "README.es.md" : "SETUP.md");
   if (install) {
     const avatar = element("div", "custom", null, box);
-    avatar.append(art());
-    element("strong", "", lookName(index), avatar);
-    element("small", "", t("Your watch look", "Diseño para el reloj"), avatar);
+    if (currentPet) {
+      const paw = element("span", "petIcon", "", avatar);
+      paw.append($("currentPet").querySelector("svg").cloneNode(true));
+      element("strong", "", t("My current pet", "Mi mascota actual"), avatar);
+      element(
+        "small",
+        "",
+        t("Confirm on watch", "Confirma en el reloj"),
+        avatar,
+      );
+    } else {
+      avatar.append(art());
+      element("strong", "", lookName(index), avatar);
+      element(
+        "small",
+        "",
+        t("Your watch look", "Diseño para el reloj"),
+        avatar,
+      );
+    }
+    if (currentPet)
+      para(
+        "Codex will check for your active ChatGPT Work pet or a local pet. You’ll pick if there’s more than one match.",
+        "Codex buscará tu mascota activa de ChatGPT Work o una local. Si hay varias, tú eliges.",
+      );
+    else if (index === mine)
+      para(
+        "Keep " +
+          personal.name +
+          " in Downloads on the computer you use for setup. Only that filename goes into the prompt.",
+        "Deja " +
+          personal.name +
+          " en Descargas del equipo que usarás. La instrucción solo incluye ese nombre.",
+      );
+    else if (remote(index))
+      para(
+        "The installer gets all six portraits from OpenAI’s image host once. Switch between them offline by holding your Dot.",
+        "El instalador descarga los seis retratos de OpenAI una vez. Mantén pulsado tu dot para cambiarlos sin conexión.",
+      );
     const fields = element("div", "fields", null, box);
     const select = (name, items, start) => {
       const label = element("label", "", name, fields);
@@ -1017,6 +1256,8 @@ function showGuide(install) {
       menu.value = start;
       return menu;
     };
+    const canUpdate = index >= firstDot || currentPet;
+    if (!canUpdate && mode === "picture") mode = "watch";
     const route = select(
       t("What do you want?", "¿Qué quieres usar?"),
       {
@@ -1028,6 +1269,9 @@ function showGuide(install) {
         calls: t("Mac chat & calls", "Chat y llamadas con Mac"),
         mac: t("Mac chat only", "Solo chat con Mac"),
         local: t("Offline notes only", "Solo notas locales"),
+        ...(canUpdate
+          ? { picture: t("Just change my picture", "Solo cambiar mi imagen") }
+          : {}),
       },
       mode,
     );
@@ -1087,8 +1331,14 @@ function showGuide(install) {
     function refresh() {
       mode = route.value;
       dictation = lang.value;
+      lang.parentElement.hidden = mode === "picture";
+      fields.classList.toggle("single", mode === "picture");
       prompt.value = installPrompt(mode, dictation);
       explain.textContent = {
+        picture: t(
+          "Updates your installed WearDots. Your chat and voice settings stay the same.",
+          "Actualiza WearDots en el reloj. Se conservan el chat y los ajustes de voz.",
+        ),
         local: t(
           "No account needed. Works offline after installation.",
           "No necesitas cuenta. Puedes guardar notas sin conexión.",
@@ -1121,8 +1371,8 @@ function showGuide(install) {
     link(t("Manual setup", "Guía manual"), path);
   } else {
     para(
-      "The app and optional watch face come with seven looks. You can save 12 text or audio notes locally, use dictation, and hear replies in English or Spanish with installed voices.",
-      "La app y la esfera opcional incluyen siete diseños. Puedes guardar 12 notas de texto o audio, dictar y escuchar respuestas en español o inglés con las voces instaladas.",
+      "WearDots includes seven looks. Choose Dots to import six portraits from OpenAI, or add a picture or pet. You can keep 12 text or audio notes on your watch, dictate, and hear replies in English or Spanish with installed voices.",
+      "WearDots incluye siete diseños. Elige Dots para importar seis retratos de OpenAI o añade tu foto o mascota. Puedes guardar 12 notas de texto o audio en el reloj, dictar y escuchar respuestas en español o inglés con las voces instaladas.",
     );
     para(
       "Your private ChatGPT Site can carry messages and voice notes up to 20 seconds to your dot. This requires access to Sites, a private plugin and a subscription in your dot.",
@@ -1149,6 +1399,16 @@ function localize() {
   for (const id of ["en", "es"])
     $(id).setAttribute("aria-pressed", String(id === language));
   $("close").setAttribute("aria-label", tr("close"));
+  $("collections").setAttribute(
+    "aria-label",
+    t("Portrait sets", "Colecciones"),
+  );
+  $("dots").title = t(
+    "Load six public portraits from OpenAI’s image host",
+    "Cargar seis retratos públicos desde el servidor de OpenAI",
+  );
+  studio.localize();
+  lookButtons();
   $("looks").setAttribute("aria-label", t("Choose a look", "Elige un aspecto"));
   for (const [id, symbol, label] of [
     ["chat", "chat", t("Chat", "Chat")],
@@ -1192,10 +1452,13 @@ $("call").onclick = call;
 $("reset").onclick = reset;
 $("try").onclick = () => state.action();
 $("close").onclick = () => $("guide").close();
-$("install").onclick = () => showGuide(true);
+$("install").onclick = () => {
+  currentPet = false;
+  showGuide(true);
+};
 $("features").onclick = () => showGuide(false);
 document.addEventListener("keydown", (e) => {
-  if ($("guide").open) return;
+  if ($("guide").open || $("studio").open) return;
   if (e.key === "Escape") {
     state.draft = null;
     home();
@@ -1205,10 +1468,39 @@ document.addEventListener("keydown", (e) => {
     (e.key === "ArrowRight" || e.key === "ArrowLeft")
   ) {
     e.preventDefault();
-    choose((index + (e.key === "ArrowRight" ? 1 : 6)) % 7);
-    if ($("looks").contains(document.activeElement))
-      $("looks").children[index].focus();
+    const focus = $("looks").contains(document.activeElement);
+    step(e.key === "ArrowRight" ? 1 : -1);
+    if (focus) $("looks").querySelector('[aria-pressed="true"]')?.focus();
   }
 });
-lookButtons();
+const studio = setupStudio({
+  $,
+  t,
+  onPicture(file) {
+    personal = file;
+    unavailable = false;
+    download();
+    if (index === mine) lookButtons();
+    choose(mine);
+    if (matchMedia("(max-width: 900px)").matches)
+      face.scrollIntoView({ block: "center" });
+  },
+  onPet() {
+    currentPet = true;
+    showGuide(true);
+  },
+});
+$("originals").onclick = () => {
+  unavailable = false;
+  choose(lastOriginal);
+};
+$("dots").onclick = () => {
+  unavailable = false;
+  choose(lastDot);
+};
+$("own").onclick = () => {
+  if (personal && index !== mine) choose(mine);
+  else studio.show();
+};
 localize();
+if (deepLink === "mine") studio.show();

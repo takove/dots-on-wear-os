@@ -15,9 +15,8 @@ if sys.version_info < (3, 10):
     sys.exit("Use Python 3.10 or newer.")
 sys.dont_write_bytecode = True
 
-from tools import pair
+from tools import pair, portrait
 from tools.watch import (
-    LOOKS,
     MINIMUM,
     ROOT,
     VERSION,
@@ -141,6 +140,8 @@ def doctor(args):
                         status = watch.setup_state()
                         item["linked"] = {k: status[k] for k in ("watch", "mac", "speech")}
                         item["customized"] = bool(status["profile"])
+                        item["custom_picture"] = status.get("hasPortrait", False)
+                        item["dots_collection"] = status.get("hasDots", False)
                         if status["watch"]:
                             item["last_subscription"] = status["subscription"]
             if not found:
@@ -248,7 +249,10 @@ def start(args):
     """One local run, with the owner present for any license, PIN and preview."""
     # Validate choices before touching any device or installing any tools.
     preview = None
-    if args.name or args.look or args.language:
+    importing = portrait.requested(args)
+    if importing:
+        picture = portrait.prepare(args)
+    elif args.name or args.look or args.language:
         preview = pair.profile(args.name or "Dot", args.look or "lime", args.language or "auto")
     if not adb_path():
         if args.offline:
@@ -287,10 +291,12 @@ def start(args):
     print(json.dumps(report, sort_keys=True))
     watch.verify()
     before = watch.setup_state()
-    if preview and not before["profile"]:
+    if importing and not before["profile"]:
+        portrait.offer(watch, args, picture)
+    elif preview and not before["profile"]:
         pair.offer(watch, preview, 90)
     else:
-        if preview:
+        if preview or importing:
             print("Keeping your existing profile. Use setup.py personalize to change it.")
         watch.start("HomeActivity")
     if report.get("face") == "installed_and_verified":
@@ -353,7 +359,7 @@ def main():
         "--offline", action="store_true", help="Require installed Android tools and local APKs"
     )
     p.add_argument("--name", help="Initial display name (defaults to Dot)")
-    p.add_argument("--look", choices=LOOKS, help="Initial appearance")
+    portrait.options(p)
     p.add_argument("--language", choices=("auto", "en", "es"), help="Initial dictation preference")
     p = command(
         "install",
@@ -363,11 +369,11 @@ def main():
     p.add_argument("--no-face", action="store_true", help="Skip the optional Wear OS 4+ face")
     p.add_argument("--offline", action="store_true", help="Require local APKs from the kit")
     p = command("personalize", "Send an on-watch appearance and dictation preview", offer=True)
-    p.add_argument("--name", required=True, help="Display name, up to 18 characters")
-    p.add_argument("--look", choices=LOOKS, default="lime")
-    p.add_argument(
-        "--language", choices=("auto", "en", "es"), default="auto", help="Dictation language"
-    )
+    p.add_argument("--name", help="Display name, up to 18 characters")
+    portrait.options(p)
+    p.add_argument("--offline", action="store_true", help="Never download a portrait")
+    p.add_argument("--language", choices=("auto", "en", "es"), help="Dictation language")
+    command("pets", "List compatible local Codex pet IDs without contacting ChatGPT")
     command(
         "check",
         "Check your private Site and dot subscription from the watch without sending a message",
@@ -407,7 +413,9 @@ def main():
     command("recover-mic", "Recover a pending WearDots input change after an interrupted call")
     args = cli.parse_args(sys.argv[1:] or ["doctor"])
     name = args.command
-    if name == "doctor":
+    if name == "pets":
+        portrait.list_pets()
+    elif name == "doctor":
         doctor(args)
     elif name == "start":
         start(args)
@@ -473,7 +481,14 @@ def main():
         else:
             watch.verify()
             if name == "personalize":
-                info = pair.profile(args.name, args.look, args.language)
+                if portrait.requested(args):
+                    portrait.offer(watch, args, portrait.prepare(args), args.wait)
+                    return
+                if not args.name:
+                    raise SetupError(
+                        "Specify --name when applying a built-in profile or use --avatar, --pet or a Dots look."
+                    )
+                info = pair.profile(args.name, args.look or "lime", args.language or "auto")
             else:
                 which = "watch" if name == "link" else "mac"
                 if name == "link" and args.verify_only:

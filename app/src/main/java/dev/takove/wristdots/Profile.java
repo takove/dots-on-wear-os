@@ -2,6 +2,7 @@ package dev.takove.wristdots;
 
 import android.app.Application;
 import android.content.Context;
+import android.content.SharedPreferences;
 import java.io.IOException;
 import org.json.JSONObject;
 
@@ -33,10 +34,14 @@ public final class Profile extends Application {
             });
   }
 
+  static boolean validName(String value) {
+    return value.matches("[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} ._'-]{0,17}");
+  }
+
   static void validate(JSONObject o) throws Exception {
     if (o.length() != 4
         || !"profile".equals(o.getString("kind"))
-        || !o.getString("name").matches("[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} ._'-]{0,17}")
+        || !validName(o.getString("name"))
         || !o.getString("language").matches("en|es|auto")
         || o.getInt("look") < 0
         || o.getInt("look") >= DotStyle.ART.length) throw new IOException();
@@ -44,19 +49,29 @@ public final class Profile extends Application {
 
   static void apply(Context c, JSONObject o) throws Exception {
     validate(o);
-    String lang = o.getString("language");
-    if (!c.getSharedPreferences("wearDotsChat", 0)
-        .edit()
-        .putString(
-            "voiceLanguage", "es".equals(lang) ? "es-CO" : "en".equals(lang) ? "en-US" : "auto")
-        .commit()) throw new IOException();
-    if (!c.getSharedPreferences("appearance", 0)
-        .edit()
-        .putInt("style", o.getInt("look"))
-        .putString("name", o.getString("name"))
-        .putLong("updated", System.currentTimeMillis())
-        .commit()) throw new IOException();
-    name = o.getString("name");
+    save(
+        c,
+        c.getSharedPreferences("appearance", 0).edit(),
+        o.getString("name"),
+        o.getString("language"),
+        o.getInt("look"));
+  }
+
+  static synchronized void save(
+      Context c, SharedPreferences.Editor editor, String requestedName, String lang, int look)
+      throws IOException {
+    if (!lang.isEmpty()
+        && !c.getSharedPreferences("wearDotsChat", 0)
+            .edit()
+            .putString(
+                "voiceLanguage", "es".equals(lang) ? "es-CO" : "en".equals(lang) ? "en-US" : "auto")
+            .commit()) throw new IOException();
+    if (!requestedName.isEmpty()) editor.putString("name", requestedName);
+    if (!editor.putInt("style", look).putLong("updated", System.currentTimeMillis()).commit())
+      throw new IOException();
+    if (!requestedName.isEmpty()) name = requestedName;
+    DotStyle.forgetImports();
     changed(c);
+    PortraitComplication.refresh(c);
   }
 }

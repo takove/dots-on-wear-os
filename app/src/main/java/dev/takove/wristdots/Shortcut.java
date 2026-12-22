@@ -63,12 +63,14 @@ public abstract class Shortcut extends ComplicationDataSourceService {
     }
     MonochromaticImage image =
         new MonochromaticImage.Builder(Icon.createWithResource(this, icon)).build();
-    SmallImage pet =
-        new SmallImage.Builder(
-                Icon.createWithResource(
-                    this, which == 1 ? DotStyle.compact(DotStyle.current(this)) : icon),
-                SmallImageType.ICON)
-            .build();
+    int choice = preview ? 0 : DotStyle.current(this);
+    Icon picture =
+        which == 1 && choice != Portraits.MY
+            ? (choice < DotStyle.ART.length
+                ? Icon.createWithResource(this, DotStyle.compact(choice))
+                : Icon.createWithBitmap(DotStyle.bitmap(this, DotStyle.compact(choice))))
+            : Icon.createWithResource(this, icon);
+    SmallImage pet = new SmallImage.Builder(picture, SmallImageType.ICON).build();
     PlainComplicationText label = plain("WearDots · " + name);
     switch (type) {
       case SHORT_TEXT:

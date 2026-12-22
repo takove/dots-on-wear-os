@@ -524,7 +524,7 @@ async function rpc(e: Env, m: string, p: Obj, user: string) {
     return ok({
       protocolVersion: valid.includes(version) ? version : "2025-03-26",
       capabilities,
-      serverInfo: { name: "weardots", version: "0.2.0" },
+      serverInfo: { name: "weardots", version: "0.3.0" },
     });
   }
   if (m === "ping") return ok({});

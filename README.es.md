@@ -2,22 +2,30 @@
 
 Quería hablar con mi dot desde el Galaxy Watch4 con la computadora apagada. Ya puedo mandarle una nota de voz, bajar la muñeca y tocar la respuesta para escucharla en inglés o en español. Para las llamadas en vivo todavía necesito la Mac.
 
-**[Probar la demo](https://takove.github.io/dots-on-wear-os/?lang=es)** · [Descargar el kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.2.0/Dots-on-Wear-OS-0.2.0.zip) · [APK y verificación](https://github.com/takove/dots-on-wear-os/releases/tag/v0.2.0) · [English](README.md)
+**[Probar los Dots](https://takove.github.io/dots-on-wear-os/?lang=es&look=alfred)** · [Usar mi imagen](https://takove.github.io/dots-on-wear-os/?lang=es&look=mine) · [Descargar el kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.3.0/Dots-on-Wear-OS-0.3.0.zip) · [APK y verificación](https://github.com/takove/dots-on-wear-os/releases/tag/v0.3.0) · [English](README.md)
 
 <p>
   <img src="docs/screens/es-home.png" width="22%" alt="Inicio con el personaje Lime">
   <img src="docs/screens/es-voice.png" width="22%" alt="Controles para escuchar, borrar y enviar un audio">
   <img src="docs/screens/es-chat.png" width="22%" alt="Conversación de ejemplo sobre un café">
-  <img src="docs/screens/es-looks.png" width="22%" alt="Los siete diseños disponibles en el reloj">
+  <img src="docs/screens/es-looks.png" width="22%" alt="Los siete diseños incluidos en el reloj">
 </p>
 
 Capturas del emulador de Wear OS con mensajes y audio de prueba. La demo web es silenciosa y no pide acceso a tu micrófono ni a tu cuenta.
+
+## Tu dot en la muñeca
+
+- **[Dots](https://takove.github.io/dots-on-wear-os/?lang=es&look=felipe)** muestra a Felipe, Blossie, Iggy, Todd, Alfred y Jojo. Al elegir uno para el reloj, el instalador descarga los seis retratos originales del servidor de imágenes de OpenAI. Mantén pulsado el personaje para cambiarlo sin conexión.
+- **[El mío](https://takove.github.io/dots-on-wear-os/?lang=es&look=mine)** te deja pegar una captura de tu dot, recortar una foto o elegir una pose de tu mascota. El editor procesa la imagen en tu dispositivo. Pulsa **Guardar y probar** y después **Usar Codex**. Si ya tienes la app, elige **Solo cambiar mi imagen**.
+- **Usar mi mascota con Codex** le pide a tu agente la hoja de tu mascota de ChatGPT Work si la puedes exportar, o una mascota instalada en Codex. Si personalizaste tu dot en ChatGPT, usa una captura. La app no puede leer automáticamente su aspecto desde tu cuenta.
+
+Confirma la imagen en el reloj. Tu dot y tus mensajes siguen en la misma conexión. Para verla en la esfera de WearDots, edita **Aspecto → Desde la app** y elige **WearDots · Retrato** en las complicaciones si hace falta. Las fotos personales solo aparecen si activas **Conexiones → Fotos y mascotas → Ver en esferas**. Allí también puedes quitar las imágenes.
 
 ## Con Codex
 
 En la [demo](https://takove.github.io/dots-on-wear-os/?lang=es), elige una cara, toca **Usar Codex** y marca qué te interesa. Pega la instrucción en Codex en la computadora que usarás para vincular el reloj. También puedes copiar esto.
 
-> Configura WearDots en mi reloj desde https://github.com/takove/dots-on-wear-os/tree/v0.2.0. Lee AGENTS.md y SETUP.md y ejecuta python3 setup.py doctor --json. Usa el instalador incluido y adáptalo a mis dispositivos. Quiero mandar mensajes y notas de voz con la computadora apagada. No me pidas contraseñas ni códigos por chat. Consúltame antes de crear un sitio privado, cambiar el audio o enviar algo. Comprueba qué funciona y dime si falta algo que solo yo pueda hacer.
+> Configura WearDots en mi reloj desde https://github.com/takove/dots-on-wear-os/tree/v0.3.0. Lee AGENTS.md y SETUP.md y ejecuta python3 setup.py doctor --json. Usa el instalador incluido y adáptalo a mis dispositivos. Quiero mandar mensajes y notas de voz con la computadora apagada. No me pidas contraseñas ni códigos por chat. Consúltame antes de crear un sitio privado, cambiar el audio o enviar algo. Comprueba qué funciona y dime si falta algo que solo yo pueda hacer.
 
 ## Qué necesitas
 
@@ -34,11 +42,11 @@ En la [demo](https://takove.github.io/dots-on-wear-os/?lang=es), elige una cara,
 
 ## Instalación manual
 
-1. Necesitas Wear OS 3 o posterior y Python 3.10 o posterior. Conecta el reloj y la computadora a la misma red de confianza. [Descarga el kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.2.0/Dots-on-Wear-OS-0.2.0.zip), descomprímelo y abre una terminal en la carpeta que contiene `setup.py`.
+1. Necesitas Wear OS 3 o posterior y Python 3.10 o posterior. Conecta el reloj y la computadora a la misma red de confianza. [Descarga el kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.3.0/Dots-on-Wear-OS-0.3.0.zip), descomprímelo y abre una terminal en la carpeta que contiene `setup.py`.
 2. En el reloj, abre **Ajustes → Acerca del reloj → Información de software**. Si aún no aparecen las opciones de desarrollador, toca varias veces la versión del software. En otros modelos se llama número de compilación.
 3. En **Opciones de desarrollador**, activa la depuración ADB y la inalámbrica. Toca **Vincular nuevo dispositivo**. Deja esa pantalla abierta.
 4. Ejecuta `python3 setup.py start`. En Windows usa `py -3 setup.py start`. Si falta ADB, el programa te ofrece las herramientas oficiales de Android y te muestra la licencia. Ingresa el código temporal solo en tu terminal. El puerto de vinculación y el de conexión suelen ser distintos.
-5. Confirma el reloj correcto. Si ya usas la versión 0.1.0, instala encima para conservar las notas. El comando verifica la app y la esfera compatible. Puedes elegir la esfera después.
+5. Confirma el reloj correcto. Si ya usas WearDots, instala encima para conservar las notas. El comando verifica la app y la esfera compatible. Puedes elegir la esfera después.
 6. Para enviar mensajes sin la Mac, sigue la [guía del sitio privado](relay/README.es.md). Para ver tu chat reciente o llamar, sigue la [guía de la Mac](mac/README.md#en-español). Puedes usar las dos opciones.
 7. Al terminar, desactiva la depuración inalámbrica y ADB si los activaste para esto.
 
