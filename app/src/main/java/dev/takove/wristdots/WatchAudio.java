@@ -20,6 +20,7 @@ final class WatchAudio implements CallAttempt.Audio {
   private final byte[] silence = new byte[FRAME];
   private int peak, written;
   private long sumSquares;
+  private final SpeechMeter.Output meter = new SpeechMeter.Output();
   private final SpeechLevel level = new SpeechLevel();
   private boolean routing;
   private AudioRecord mic;
@@ -116,7 +117,7 @@ final class WatchAudio implements CallAttempt.Audio {
     if (mic.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING)
       throw new IOException(Words.say("Mic busy", "Micrófono ocupado"));
     recorder = new Thread(() -> captureAudio(turn), "wearDots-mic");
-    player = new Thread(this::playAudio, "wearDots-speaker");
+    player = new Thread(() -> playAudio(turn), "wearDots-speaker");
     recorder.start();
     player.start();
   }
@@ -164,6 +165,7 @@ final class WatchAudio implements CallAttempt.Audio {
       if (n < 0 || (n & 1) != 0)
         throw new IOException(Words.say("Watch speaker lost", "Se perdió el altavoz del reloj"));
       clock.wrote(n / 2, reply);
+      meter.wrote(bytes, offset, n, reply);
       return n;
     }
   }
@@ -178,7 +180,9 @@ final class WatchAudio implements CallAttempt.Audio {
     written += length / 2;
   }
 
-  private void playAudio() {
+  private void playAudio(VoiceTurn turn) {
+    long nextLevel = 0;
+    int lastHead = 0;
     boolean logged = false;
     try {
       while (!stopping()) {
@@ -190,6 +194,15 @@ final class WatchAudio implements CallAttempt.Audio {
         int offset = 0;
         while (!stopping() && offset < bytes.length) {
           int n = write(bytes, offset, reply);
+          long now = SystemClock.uptimeMillis();
+          if (now >= nextLevel) {
+            int head = speaker.getPlaybackHeadPosition();
+            if (head != lastHead) {
+              turn.output.set(meter.at(head), now);
+              lastHead = head;
+            }
+            nextLevel = now + 25;
+          }
           if (n == 0) {
             // Never wait on padding while a reply is ready.
             if (!reply) {

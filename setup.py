@@ -141,6 +141,7 @@ def doctor(args):
                         item["linked"] = {k: status[k] for k in ("watch", "mac", "speech")}
                         item["customized"] = bool(status["profile"])
                         item["custom_picture"] = status.get("hasPortrait", False)
+                        item["animated_pet"] = status.get("hasMotion", False)
                         item["dots_collection"] = status.get("hasDots", False)
                         if status["watch"]:
                             item["last_subscription"] = status["subscription"]

@@ -126,6 +126,113 @@ final class CompanionChecks {
     captured.get().recycle();
   }
 
+  // Drive only a local call model. No service, recorder, speaker, network or audio permission.
+  private void reactions() throws Exception {
+    close();
+    CallAttempt mock = new CallAttempt(713);
+    var current = CallService.class.getDeclaredField("current");
+    var input = CallAttempt.class.getDeclaredField("voice");
+    var enter =
+        CallAttempt.class.getDeclaredMethod(
+            "enter", CallAttempt.Phase.class, VoiceTurn.Status.class);
+    current.setAccessible(true);
+    input.setAccessible(true);
+    enter.setAccessible(true);
+    VoiceTurn turn = (VoiceTurn) input.get(mock);
+    require(current.get(null) == null, "No service owner on test emulator");
+    try {
+      enter.invoke(mock, CallAttempt.Phase.LIVE, VoiceTurn.Status.LISTENING);
+      byte[] block = new byte[VoiceTurn.FRAME];
+      for (int j = 1; j < block.length; j += 2) block[j] = 18;
+      turn.capture(turn.beginFrame(), block);
+      current.set(null, mock);
+      open(WatchActivity.class);
+      expect(VoiceTurn.Status.LISTENING.text);
+      require(CallService.level() > .5f, "Wearer levels reach active scene");
+      snap("listen");
+      tap(say("Mute", "Silenciar"));
+      expect(say("Mic muted", "Micrófono apagado"));
+      require(CallService.level() == 0, "Muted input cleared");
+      snap("muted");
+      enter.invoke(mock, CallAttempt.Phase.LIVE, VoiceTurn.Status.SPEAKING);
+      expect(VoiceTurn.Status.SPEAKING.text);
+      SpeechMeter.Output meter = new SpeechMeter.Output();
+      meter.wrote(block, 0, block.length, true);
+      float value = meter.at(block.length / 2);
+      turn.output.set(value, SystemClock.uptimeMillis());
+      require(
+          CallService.muted() && CallService.output(SystemClock.uptimeMillis()) > .6f,
+          "Output remains visible on mute");
+      final Runnable feed =
+          new Runnable() {
+            public void run() {
+              turn.output.set(value, SystemClock.uptimeMillis());
+              root.postDelayed(this, 40);
+            }
+          };
+      main(feed);
+      try {
+        snap("reply");
+      } finally {
+        main(() -> root.removeCallbacks(feed));
+      }
+      snap("pause");
+      require(CallService.output(SystemClock.uptimeMillis()) == 0, "Pause clears level");
+    } finally {
+      close();
+      current.set(null, null);
+    }
+  }
+
+  private void readerCue() throws Exception {
+    open(HomeActivity.class);
+    final SpeechMeter reading = new SpeechMeter();
+    ReadingSheet[] opened = new ReadingSheet[1];
+    final Runnable feed =
+        new Runnable() {
+          public void run() {
+            reading.set(.89f, SystemClock.uptimeMillis());
+            root.postDelayed(this, 35);
+          }
+        };
+    try {
+      main(
+          () -> {
+            ReadingSheet reader =
+                new ReadingSheet(
+                    activity,
+                    say("See you at five.", "Nos vemos a las cinco."),
+                    false,
+                    () -> {},
+                    () -> {});
+            activity.addContentView(reader, new ViewGroup.LayoutParams(-1, -1));
+            opened[0] = reader;
+          });
+      expect(say("Listen to message", "Escuchar mensaje"));
+      main(
+          () -> {
+            opened[0].showReader(reading);
+            for (int i = 0; i < opened[0].getChildCount(); i++) {
+              View child = opened[0].getChildAt(i);
+              if (child instanceof TextView
+                  && ((TextView) child).getText().toString().endsWith("Auto"))
+                ((TextView) child).setText(say("Reading · EN", "Leyendo · ES"));
+            }
+            feed.run();
+          });
+      expect(say("Reading · EN", "Leyendo · ES"));
+      snap("narrator");
+      main(
+          () -> {
+            opened[0].showReader(null);
+            require(!opened[0].isReading(), "A meter alone cannot start TTS");
+          });
+    } finally {
+      main(() -> root.removeCallbacks(feed));
+      close();
+    }
+  }
+
   private void note() throws Exception {
     final boolean[] online = {true};
     final int[] sent = {0};
@@ -216,6 +323,8 @@ final class CompanionChecks {
       expect(say("Pair Mac", "Vincular Mac"));
       require(!CallService.view().active(), "Opening calls never dials");
       snap("call-offline");
+      reactions();
+      readerCue();
       open(SoundActivity.class);
       expect(say("Sound", "Sonido"));
       snap("sound");

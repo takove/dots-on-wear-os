@@ -154,6 +154,12 @@ public final class WristActivity extends DialActivity {
     dialog("WearDots", body, say("Back", "Volver"), null, after);
   }
 
+  private PetScene companion(double center, double span) {
+    PetScene pet = put(new PetScene(this), .5, center, span * 1.85, span);
+    pet.place(.5f, .97f);
+    return pet;
+  }
+
   private void home() {
     release();
     clear(null);
@@ -163,10 +169,7 @@ public final class WristActivity extends DialActivity {
     String status = getString(paired ? R.string.paired_title : R.string.local_title);
     TextView head = label(status + "  ⚙", .135, .624, .218, 13, SOFT);
     on(head, say("Settings", "Ajustes") + ". " + status, this::settings);
-    ImageView dot = new ImageView(this);
-    dot.setImageBitmap(DotStyle.bitmap(this, DotStyle.compact(DotStyle.current(this))));
-    dot.setScaleType(ImageView.ScaleType.FIT_CENTER);
-    put(dot, .5, .384, .471, .371);
+    PetScene dot = companion(.384, .371);
     on(dot, say("Try a sample reply", "Probar una respuesta"), this::sample);
     TextView hint = label(say("Sample reply", "Ver ejemplo"), .608, .48, .079, 11, SOFT);
     hint.setSoundEffectsEnabled(false);
@@ -229,7 +232,7 @@ public final class WristActivity extends DialActivity {
         say(
             "Keeps 12 items. Saved notes never send automatically.",
             "Guarda 12 notas. No se envían solas."));
-    explain(m, "WearDots 0.3.0\n" + say("Community project", "Proyecto independiente"));
+    explain(m, "WearDots 0.4.0\n" + say("Community project", "Proyecto independiente"));
     row(m, say("Done", "Listo"), WHITE, this::home);
   }
 
@@ -295,9 +298,7 @@ public final class WristActivity extends DialActivity {
 
   private void loading(String title, Runnable previous) {
     clear(previous);
-    Pad pad = new Pad(this);
-    pad.animated = true;
-    put(pad, .5, .36, .42, .35);
+    companion(.36, .35).waiting();
     label(title, .612, .75, .154, 15, WHITE);
     if (previous != null) action(say("Back", "Volver"), .79, .5, GRAPHITE, previous);
   }
@@ -414,7 +415,7 @@ public final class WristActivity extends DialActivity {
     screen = "capture";
     face.setKeepScreenOn(true);
     TextView timer = label("0:00", .122, .44, .152, 16, ICE);
-    Pad pad = put(new Pad(this), .5, .341, .34, .271);
+    PetScene pad = companion(.332, .268);
     TextView state = label(say("Opening mic", "Abriendo micro"), .526, .754, .12, 15, WHITE);
     Pad level = put(new Pad(this), .5, .608, .425, .074);
     float[] samples = new float[24];
@@ -442,13 +443,14 @@ public final class WristActivity extends DialActivity {
                 state.setText(say("Recording", "Grabando"));
                 stop.setEnabled(true);
                 stop.setAlpha(1f);
+                pad.listening(true, 0);
                 pad.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
               }
 
               public void level(int ms, float value) {
                 if (turn != serial) return;
                 timer.setText(VoiceClip.time(ms));
-                pad.recording(value);
+                pad.listening(true, value);
                 System.arraycopy(samples, 1, samples, 0, samples.length - 1);
                 samples[samples.length - 1] = value;
                 level.wave(samples, 0);
@@ -507,12 +509,12 @@ public final class WristActivity extends DialActivity {
     screen = "review";
     face.setKeepScreenOn(true);
     label(VoiceClip.time(clip.ms()), .128, .41, .132, 15, WHITE);
-    put(new Pad(this), .5, .312, .304, .227);
+    PetScene pet = companion(.31, .216);
     TextView s = label(say("Voice note", "Nota de voz"), .485, .77, .13, 16, WHITE);
     Pad wave = put(new Pad(this), .5, .576, .502, .082);
     wave.wave(clip.bars(32), 0);
     icon("close", say("Discard", "Descartar"), .222, GRAPHITE, this::home);
-    previewControl(wave, s, this::review);
+    previewControl(pet, wave, s, this::review);
     icon(
         "save",
         WristLink.paired(this) ? say("Review", "Revisar") : say("Save locally", "Guardar aquí"),
@@ -534,7 +536,7 @@ public final class WristActivity extends DialActivity {
         60000);
   }
 
-  private void previewControl(Pad wave, TextView state, Runnable reset) {
+  private void previewControl(PetScene pet, Pad wave, TextView state, Runnable reset) {
     final int turn = serial;
     Symbol play = icon("play", say("Play", "Escuchar"), .5, GRAPHITE, () -> {});
     on(
@@ -552,6 +554,7 @@ public final class WristActivity extends DialActivity {
                 reset.run();
               });
           state.setText(say("Playing", "Escuchando"));
+          pet.playback(0);
           float[] bars = clip.bars(32);
           int length = clip.ms();
           note =
@@ -565,7 +568,10 @@ public final class WristActivity extends DialActivity {
                     public void stopped(VoiceClip value, String issue) {}
 
                     public void progress(int ms) {
-                      if (serial == turn) wave.wave(bars, (float) ms / length);
+                      if (serial == turn && clip != null) {
+                        pet.playback(clip.levelAt(ms));
+                        wave.wave(bars, (float) ms / length);
+                      }
                     }
 
                     public void played(boolean ok) {
@@ -679,7 +685,7 @@ public final class WristActivity extends DialActivity {
 
   private void saved(String id) {
     clear(this::home);
-    Pad pad = put(new Pad(this), .5, .295, .364, .277);
+    companion(.295, .277);
     label(say("Saved here", "Guardado"), .519, .76, .164, 18, LIME);
     icon("back", say("Home", "Inicio"), .31, GRAPHITE, this::home);
     icon("list", say("Open saved note", "Abrir nota guardada"), .69, LIME, () -> item(id));
@@ -768,10 +774,12 @@ public final class WristActivity extends DialActivity {
     pendingId = e.id;
     TextView heading = label(statusLabel(e), .136, .622, .16, 15, e.saved() ? ICE : LIME);
     if (e.ms > 0) {
-      label(VoiceClip.time(e.ms), .334, .61, .156, 18, WHITE);
-      Pad wave = put(new Pad(this), .5, .492, .672, .164);
+      PetScene pet = put(new PetScene(this), .351, .317, .32, .203);
+      pet.place(.5f, .88f);
+      put(line(VoiceClip.time(e.ms), WHITE, 17), .635, .324, .31, .144);
+      Pad wave = put(new Pad(this), .5, .508, .672, .154);
       wave.wave(clip.bars(32), 0);
-      previewControl(wave, heading, () -> item(e.id));
+      previewControl(pet, wave, heading, () -> item(e.id));
     } else {
       caption(e.text, .389, .792, .333, 15, WHITE);
     }
@@ -842,6 +850,9 @@ public final class WristActivity extends DialActivity {
           voice = voice.equals("auto") ? "es" : voice.equals("es") ? "en" : "auto";
           reader(body, header, id);
         });
+    PetScene narrator = put(new PetScene(this), .30, .14, .252, .155);
+    narrator.place(.5f, .85f);
+    narrator.setVisibility(View.GONE);
     TextView content = line(body, WHITE, 16);
     content.setLineSpacing(dp(2), 1);
     ScrollView viewport = put(new ScrollView(this), .5, .417, .806, .363);
@@ -873,6 +884,9 @@ public final class WristActivity extends DialActivity {
                       if (turn != serial) return;
                       title.setText(label.isEmpty() ? header : label);
                       if (!active) {
+                        narrator.idle();
+                        narrator.setVisibility(View.GONE);
+                        title.setPadding(0, 0, 0, 0);
                         face.removeView(quiet);
                         face.addView(listen);
                         content.setText(body);
@@ -886,6 +900,10 @@ public final class WristActivity extends DialActivity {
 
                     public void phrase(ReadingText.Part p) {
                       if (turn != serial) return;
+                      if (speech == null) return;
+                      title.setPadding(Math.round(diameter * .202f), 0, 0, 0);
+                      narrator.readAloud(speech.meter);
+                      narrator.setVisibility(View.VISIBLE);
                       SpannableString rich = new SpannableString(body);
                       rich.setSpan(
                           new ForegroundColorSpan(ICE),

@@ -13,6 +13,7 @@ final class VoiceTurn {
   private long generation;
   // Envelope of accepted 16 kHz PCM frames only. Retain no extra audio samples.
   private volatile float level;
+  final SpeechMeter output = new SpeechMeter();
 
   float level() {
     return level;

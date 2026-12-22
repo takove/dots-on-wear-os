@@ -116,6 +116,80 @@ function clearBackdrop(image) {
   return true;
 }
 
+// Only copy the four rows the watch can display and the optional neutral cell.
+// The download has the familiar sheet dimensions, with all other cells left blank.
+function petAnimation(image, visiblePixels) {
+  const rows = [0, 6, 7, 8],
+    n = 192;
+  const scratch = document.createElement("canvas");
+  scratch.width = 192;
+  scratch.height = 208;
+  const scan = scratch.getContext("2d", { willReadFrequently: true });
+  let left = 192,
+    right = 0,
+    top = 208,
+    bottom = 0,
+    animated = false;
+  const groups = rows.map((row) => {
+    const boxes = [];
+    for (let i = 0; i < 6; i++) {
+      scan.clearRect(0, 0, 192, 208);
+      scan.drawImage(image, i * 192, row * 208, 192, 208, 0, 0, 192, 208);
+      const box = visiblePixels(
+        scan.getImageData(0, 0, 192, 208).data,
+        192,
+        208,
+      );
+      if (!box) continue;
+      boxes[i] = { ...box, x0: i * 192, y0: row * 208 };
+      left = Math.min(left, box.x);
+      right = Math.max(right, box.x + box.w);
+      top = Math.min(top, box.y);
+      bottom = Math.max(bottom, box.y + box.h);
+    }
+    if (boxes.filter(Boolean).length > 1) animated = true;
+    return boxes;
+  });
+  if (!animated || !groups[0][0]) return null;
+  const sheet = document.createElement("canvas");
+  sheet.width = n * 6;
+  sheet.height = n * 4;
+  const g = sheet.getContext("2d");
+  const scale = (n - 4) / Math.max(right - left, bottom - top);
+  for (let r = 0; r < 4; r++)
+    for (let f = 0; f < 6; f++) {
+      const row = groups[r][0] ? groups[r] : groups[0];
+      let col = f;
+      while (col > 0 && !row[col]) col--;
+      const box = row[col];
+      const x = f * n + n / 2 + (box.x - (left + right) / 2) * scale;
+      const y = r * n + n / 2 + (box.y - (top + bottom) / 2) * scale;
+      g.drawImage(
+        image,
+        box.x0 + box.x,
+        box.y0 + box.y,
+        box.w,
+        box.h,
+        x,
+        y,
+        box.w * scale,
+        box.h * scale,
+      );
+    }
+  function save() {
+    const file = document.createElement("canvas");
+    file.width = 1536;
+    file.height = image.height;
+    const g = file.getContext("2d");
+    for (const row of rows) {
+      const w = (row === 0 && image.height === 2288 ? 7 : 6) * 192;
+      g.drawImage(image, 0, 208 * row, w, 208, 0, 208 * row, w, 208);
+    }
+    return file.toDataURL("image/png");
+  }
+  return { sheet, save };
+}
+
 function setupStudio({ $, t, onPicture, onPet }) {
   const dialog = $("studio"),
     canvas = $("crop"),
@@ -126,6 +200,99 @@ function setupStudio({ $, t, onPicture, onPet }) {
     round = $("roundCrop");
   const input = $("photoInput"),
     status = $("imageStatus");
+  let pet = null,
+    cycle = 0,
+    mode = "idle",
+    still = "";
+  const keep = $("keepMotion"),
+    controls = $("behaviors");
+  const animated = () => !!pet && keep.checked;
+  const labels = {
+    idle: ["Idle", "En calma"],
+    listen: ["Listen", "Escuchar"],
+    talk: ["Talk", "Hablar"],
+    wait: ["Think", "Pensar"],
+  };
+  function runPet(next) {
+    mode = next;
+    clearTimeout(cycle);
+    for (const button of controls.children)
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.state === mode),
+      );
+    const start = performance.now(),
+      p = WearMotion.pose();
+    function sample() {
+      if (!dialog.open || !animated()) return;
+      if (!document.hidden) {
+        const ms = reduce.matches ? 0 : performance.now() - start;
+        const level =
+          mode === "listen" || mode === "talk" ? WearMotion.voice(ms) : 0;
+        WearMotion.advance(p, ms, mode, level);
+        ctx.clearRect(0, 0, side, side);
+        ctx.save();
+        ctx.translate(half, half);
+        ctx.scale(side / 740, side / 740);
+        ctx.translate(-200, -200);
+        WearMotion.paint(ctx, null, pet.sheet, -1, p);
+        ctx.restore();
+      }
+      cycle = setTimeout(sample, document.hidden || reduce.matches ? 450 : 40);
+    }
+    sample();
+  }
+  for (const b of controls.children) b.onclick = () => runPet(b.dataset.state);
+
+  function configure() {
+    clearTimeout(cycle);
+    const moving = animated();
+    $("petTools").hidden = !pet;
+    controls.hidden = !moving;
+    $("cropTools").hidden = moving;
+    round.parentElement.hidden = moving;
+    $("resetCrop").hidden = moving;
+    canvas.classList.toggle("animated", moving);
+    $("editorHelp").textContent = moving
+      ? t(
+          "Try your pet’s reactions. The watch uses these four sets of poses.",
+          "Prueba las reacciones. El reloj usa estos cuatro grupos de poses.",
+        )
+      : poses.length
+        ? t("Pick a still for your watch.", "Elige una pose para tu reloj.")
+        : t(
+            "Drag to frame your picture. Zoom in to leave out anything private.",
+            "Arrastra para encuadrar. Acerca la imagen para dejar fuera lo privado.",
+          );
+    $("accept").textContent = moving
+      ? t("Save pet & preview", "Guardar mascota y probar")
+      : tr("savePreview");
+    $("saveHelp").textContent = moving
+      ? t(
+          "Saves the selected pose sets and the resting picture in one PNG in Downloads. Nothing is uploaded.",
+          "Guarda las poses y la imagen de reposo en un PNG en Descargas. No se sube nada.",
+        )
+      : tr("saveHelp");
+    canvas.setAttribute(
+      "aria-label",
+      moving
+        ? t("Pet preview", "Vista previa de mascota")
+        : t(
+            "Crop preview. Drag or use the arrow keys to reposition.",
+            "Vista previa. Arrastra o usa las flechas para mover.",
+          ),
+    );
+    pose = 0;
+    if (moving) round.checked = false;
+    position();
+    if (moving) {
+      still = canvas.toDataURL("image/png");
+      $("poseControls").hidden = true;
+      runPet("idle");
+    }
+  }
+  keep.onchange = configure;
+
   let source = null,
     region = null,
     poses = [],
@@ -142,6 +309,9 @@ function setupStudio({ $, t, onPicture, onPet }) {
   };
   function clear() {
     generation++;
+    clearTimeout(cycle);
+    pet = null;
+    still = "";
     source?.close();
     source = region = drag = null;
     poses = [];
@@ -159,7 +329,17 @@ function setupStudio({ $, t, onPicture, onPet }) {
     $("drop").focus({ preventScroll: true });
     dialog.scrollTop = 0;
   }
+  function localizePet() {
+    controls.setAttribute(
+      "aria-label",
+      t("Preview reactions", "Probar reacciones"),
+    );
+    for (const b of controls.children)
+      b.textContent = t(...labels[b.dataset.state]);
+    $("motionLabel").textContent = t("Keep animation", "Conservar animación");
+  }
   function localize() {
+    localizePet();
     const labels = {
       closeStudio: t("Close", "Cerrar"),
       crop: t(
@@ -321,8 +501,12 @@ function setupStudio({ $, t, onPicture, onPet }) {
       const list = solidCorners ? [] : frames(next);
       if (!list.length && !visiblePixels(pixels, side, side))
         throw new Error("Empty picture");
+      const nextPet = list.length ? petAnimation(next, visiblePixels) : null;
+      clearTimeout(cycle);
       source?.close();
       source = next;
+      pet = nextPet;
+      keep.checked = !!pet;
       pose = 0;
       poses = list;
       $("cutout").checked = false;
@@ -330,22 +514,16 @@ function setupStudio({ $, t, onPicture, onPet }) {
       round.checked = solidCorners;
       $("studioStart").hidden = true;
       $("editor").hidden = false;
-      $("editorHelp").textContent = poses.length
-        ? t(
-            "Pet sheet found. Pick a still for your watch.",
-            "Mascota detectada. Elige una pose para tu reloj.",
-          )
-        : t(
-            "Drag to frame your picture. Zoom in to leave out anything private.",
-            "Arrastra para encuadrar. Acerca la imagen para dejar fuera lo privado.",
-          );
-      position();
+      configure();
       canvas.focus({ preventScroll: true });
       dialog.scrollTop = 0;
     } catch {
       next?.close();
       if (ticket !== generation) return;
-      if (source) paint();
+      if (source) {
+        if (animated()) runPet(mode);
+        else paint();
+      }
       say(
         t(
           "Pick a valid PNG, WebP or JPEG up to 20 MiB and 60 megapixels.",
@@ -359,7 +537,8 @@ function setupStudio({ $, t, onPicture, onPet }) {
   function commit() {
     if (
       !source ||
-      !visiblePixels(ctx.getImageData(0, 0, side, side).data, side, side)
+      (!animated() &&
+        !visiblePixels(ctx.getImageData(0, 0, side, side).data, side, side))
     ) {
       say(
         t(
@@ -372,10 +551,12 @@ function setupStudio({ $, t, onPicture, onPet }) {
     const key = Array.from(crypto.getRandomValues(new Uint8Array(6)), (v) =>
       v.toString(16).padStart(2, "0"),
     ).join("");
-    // Only the 384px crop leaves this editor. It contains no original filename or EXIF metadata.
+    // Neither output includes the original filename or image metadata.
     const file = {
       name: "weardots-" + key + ".png",
-      url: canvas.toDataURL("image/png"),
+      url: animated() ? still : canvas.toDataURL("image/png"),
+      sheet: animated() ? pet.sheet : null,
+      file: animated() ? pet.save() : null,
     };
     dialog.close();
     onPicture(file);
@@ -447,11 +628,12 @@ function setupStudio({ $, t, onPicture, onPet }) {
     };
   });
   canvas.onpointerdown = (e) => {
+    if (animated()) return;
     canvas.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, x, y, cx: e.clientX, cy: e.clientY };
   };
   canvas.onpointermove = (e) => {
-    if (drag?.id !== e.pointerId) return;
+    if (animated() || drag?.id !== e.pointerId) return;
     const units = side / canvas.getBoundingClientRect().width;
     x = drag.x + (e.clientX - drag.cx) * units;
     y = drag.y + (e.clientY - drag.cy) * units;
@@ -461,6 +643,7 @@ function setupStudio({ $, t, onPicture, onPet }) {
     drag = null;
   };
   canvas.onkeydown = (e) => {
+    if (animated()) return;
     const change = {
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0],

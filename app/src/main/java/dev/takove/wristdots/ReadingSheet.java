@@ -21,6 +21,7 @@ final class ReadingSheet extends FrameLayout {
   private final String body;
   private String language = "auto";
   private ImageButton play;
+  private PetScene reader;
   private LocalReading engine;
   private final Runnable reset =
       () -> {
@@ -36,7 +37,17 @@ final class ReadingSheet extends FrameLayout {
         Words.say("Change reading language. ", "Cambiar idioma de lectura. ") + label.getText());
   }
 
+  void showReader(SpeechMeter meter) {
+    if (reader == null) return;
+    boolean active = meter != null;
+    reader.setVisibility(active ? VISIBLE : GONE);
+    if (active) reader.readAloud(meter);
+    else reader.idle();
+    label.setPadding(active ? Math.round(getWidth() * .207f) : 0, 0, 0, 0);
+  }
+
   private void idle() {
+    showReader(null);
     setup = false;
     follow = false;
     if (full.getText() instanceof Spannable) ((Spannable) full.getText()).removeSpan(highlight);
@@ -152,6 +163,7 @@ final class ReadingSheet extends FrameLayout {
   private void mark(ReadingText.Part part) {
     if (engine == null || part.start < 0 || part.end <= part.start || part.end > body.length())
       return;
+    showReader(engine.meter);
     // Highlight the real synthesis chunk. No guessed word timings.
     if (!(full.getText() instanceof Spannable)) full.setText(body, TextView.BufferType.SPANNABLE);
     Spannable text = (Spannable) full.getText();
@@ -248,6 +260,10 @@ final class ReadingSheet extends FrameLayout {
     done.setOnClickListener(v -> onClose.run());
     for (View v : new View[] {viewport, label, done}) addView(v);
     if (!me) {
+      reader = new PetScene(a);
+      reader.place(.5f, .82f);
+      reader.setVisibility(GONE);
+      addView(reader);
       label.setMaxLines(1);
       autosize(label, 9, 12);
       caption();
@@ -311,6 +327,10 @@ final class ReadingSheet extends FrameLayout {
         (v, l, t, r, b, ol, ot, or_, ob) -> {
           int w = r - l, h = b - t;
           if (w == or_ - ol && h == ob - ot) return;
+          if (reader != null) {
+            position(reader, w, h, .31f, .125f, .25f, .164f);
+            if (reader.getVisibility() == VISIBLE) label.setPadding(Math.round(w * .207f), 0, 0, 0);
+          }
           position(label, w, h, .50f, me ? .09f : .115f, .57f, me ? .163f : .195f);
           position(viewport, w, h, .50f, me ? .455f : .454f, .757f, me ? .577f : .491f);
           if (me) position(done, w, h, .50f, .828f, .473f, .181f);

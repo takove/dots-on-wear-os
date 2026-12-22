@@ -138,6 +138,7 @@ public final class PairProvider extends ContentProvider {
     out.putBoolean("waiting", available());
     PortraitActivity.status(out);
     out.putBoolean("hasPortrait", Portraits.hasMine(c));
+    out.putBoolean("hasMotion", Portraits.animated(c));
     out.putBoolean("hasDots", Portraits.hasDots(c));
     out.putInt("revision", Profile.revision());
     out.putLong("profile", c.getSharedPreferences("appearance", 0).getLong("updated", 0));

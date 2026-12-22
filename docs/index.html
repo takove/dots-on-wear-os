@@ -27,10 +27,11 @@
     <meta name="twitter:description" content="Try the watch demo in English or Spanish. No account or microphone needed." />
     <meta name="twitter:image" content="https://takove.github.io/dots-on-wear-os/preview.png" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="demo.css?v=0.3.0" />
-    <script defer src="dots.js?v=0.3.0"></script>
-    <script defer src="picture.js?v=0.3.0"></script>
-    <script defer src="demo.js?v=0.3.0"></script>
+    <link rel="stylesheet" href="demo.css?v=0.4.0" />
+    <script defer src="dots.js?v=0.4.0"></script>
+    <script defer src="motion.js?v=0.4.0"></script>
+    <script defer src="picture.js?v=0.4.0"></script>
+    <script defer src="demo.js?v=0.4.0"></script>
   </head>
   <body>
     <div class="page">
@@ -68,7 +69,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
                 <span data-t="install">Set up with Codex</span>
               </button>
-              <a class="install" id="kit" href="https://github.com/takove/dots-on-wear-os/releases/download/v0.3.0/Dots-on-Wear-OS-0.3.0.zip">
+              <a class="install" id="kit" href="https://github.com/takove/dots-on-wear-os/releases/download/v0.4.0/Dots-on-Wear-OS-0.4.0.zip">
                 <span data-t="download">Download kit</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 20h16"/></svg>
               </a>
@@ -145,6 +146,15 @@
         <div class="workspace">
           <canvas id="crop" width="384" height="384" tabindex="0" role="img" aria-label="Crop preview"></canvas>
         </div>
+        <div id="petTools" hidden>
+          <div id="behaviors" role="group">
+            <button data-state="idle" aria-pressed="true"></button>
+            <button data-state="listen" aria-pressed="false"></button>
+            <button data-state="talk" aria-pressed="false"></button>
+            <button data-state="wait" aria-pressed="false"></button>
+          </div>
+          <label class="cutout"><input type="checkbox" id="keepMotion" checked /><span id="motionLabel"></span></label>
+        </div>
         <div id="cropTools">
           <button id="zoomOut" aria-label="Zoom out">−</button>
           <input type="range" min="0" max="100" step="1" value="28" id="zoom" aria-label="Zoom"/>
@@ -163,13 +173,13 @@
         </div>
         <label class="cutout"><input type="checkbox" id="cutout" /><span data-t="cutout">Remove plain background</span></label>
         <button class="try" id="accept" data-t="savePreview">Save crop &amp; preview</button>
-        <p class="tip" data-t="saveHelp">Saves only the visible crop to your downloads. Keep it there for setup.</p>
+        <p class="tip" id="saveHelp" data-t="saveHelp">Saves only the visible crop to your downloads. Keep it there for setup.</p>
       </div>
       <p id="imageStatus" role="status" hidden></p>
     </dialog>
     <dialog id="guide" aria-labelledby="modalTitle">
       <div class="guide-top">
-        <span class="edition">WearDots &nbsp; · &nbsp; 0.3.0</span>
+        <span class="edition">WearDots &nbsp; · &nbsp; 0.4.0</span>
         <button class="close" id="close" aria-label="Close">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
         </button>

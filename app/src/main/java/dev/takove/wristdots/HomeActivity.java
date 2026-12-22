@@ -138,6 +138,7 @@ public final class HomeActivity extends Activity {
   private void closePicker() {
     if (picker == null) return;
     root.removeView(picker);
+    scene.setVisibility(View.VISIBLE);
     picker = null;
     for (int i = 0; i < root.getChildCount(); i++)
       root.getChildAt(i).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
@@ -149,6 +150,7 @@ public final class HomeActivity extends Activity {
     for (int i = 0; i < root.getChildCount(); i++)
       root.getChildAt(i)
           .setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+    scene.setVisibility(View.INVISIBLE);
     picker = new DotStyle.Picker(this, this::choose);
     root.addView(picker, new FrameLayout.LayoutParams(-1, -1));
     appear(picker);

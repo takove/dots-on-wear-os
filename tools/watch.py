@@ -154,7 +154,7 @@ class Watch:
         )
         state = dict(
             re.findall(
-                r"\b(watch|mac|waiting|speech|profile|checkedAt|subscription|portraitTicket|portraitState|hasPortrait|hasDots)=(true|false|ready|unlinked|error|unknown|\d+)\b",
+                r"\b(watch|mac|waiting|speech|profile|checkedAt|subscription|portraitTicket|portraitState|hasPortrait|hasMotion|hasDots)=(true|false|ready|unlinked|error|unknown|\d+)\b",
                 raw,
             )
         )
@@ -168,6 +168,7 @@ class Watch:
             "portraitTicket": int(state.get("portraitTicket", "0")),
             "portraitState": int(state.get("portraitState", "0")),
             "hasPortrait": state.get("hasPortrait") == "true",
+            "hasMotion": state.get("hasMotion") == "true",
             "hasDots": state.get("hasDots") == "true",
             "checkedAt": int(state.get("checkedAt", "0")),
             "subscription": state.get("subscription", "unknown"),

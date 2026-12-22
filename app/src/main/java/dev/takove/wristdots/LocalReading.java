@@ -34,6 +34,7 @@ final class LocalReading {
   private final AudioManager audio;
   private final Listener listener;
   private final Sink test;
+  final SpeechMeter meter = new SpeechMeter();
   private volatile boolean cancelled;
   private Future<?> job;
   private AudioFocusRequest focus;
@@ -351,8 +352,17 @@ final class LocalReading {
       out.play();
       int written = 0;
       long limit = SystemClock.elapsedRealtime() + data.length * 500L / rate + 3500;
-      long next = 0;
-      while (out.getPlaybackHeadPosition() < data.length / 2) {
+      long next = 0, nextLevel = 0;
+      int head, lastHead = 0;
+      while ((head = out.getPlaybackHeadPosition()) < data.length / 2) {
+        long tick = SystemClock.uptimeMillis();
+        if (tick >= nextLevel) {
+          if (head != lastHead) {
+            meter.set(SpeechMeter.reading(data, head, rate), tick);
+            lastHead = head;
+          }
+          nextLevel = tick + 28;
+        }
         check();
         if (lost) throw new Refused(Words.say("Paused", "En pausa"));
         long now = SystemClock.elapsedRealtime();
@@ -381,6 +391,7 @@ final class LocalReading {
         Thread.sleep(12);
       }
     } finally {
+      meter.set(0, SystemClock.uptimeMillis());
       try {
         out.pause();
         out.flush();

@@ -39,6 +39,14 @@ final class Portraits {
     return prefs(c).contains(PERSONAL);
   }
 
+  static boolean animated(Context c) {
+    return hasMine(c) && prefs(c).contains(PetFrames.KEY);
+  }
+
+  static Bitmap frames(Context c) {
+    return PetFrames.decode(prefs(c).getString(PetFrames.KEY, null));
+  }
+
   static boolean hasDots(Context c) {
     return prefs(c).contains(PACK + FIRST);
   }
@@ -60,7 +68,7 @@ final class Portraits {
   static void remove(Context c, boolean mine) throws IOException {
     int current = DotStyle.current(c);
     SharedPreferences.Editor ed = prefs(c).edit();
-    if (mine) ed.remove(PERSONAL).remove(SHARE);
+    if (mine) ed.remove(PERSONAL).remove(PetFrames.KEY).remove(SHARE);
     else for (int i = FIRST; i < MY; i++) ed.remove(PACK + i);
     if (mine ? current == MY : current >= FIRST && current < MY) ed.putInt("style", 0);
     if (!ed.commit()) throw new IOException();
@@ -84,14 +92,16 @@ final class Portraits {
   static final class Offer {
     final int index;
     final String name, language;
-    final Bitmap preview;
+    final Bitmap preview, frames;
     private final String[] pictures;
 
-    Offer(int index, String name, String language, Bitmap preview, String[] pictures) {
+    Offer(
+        int index, String name, String language, Bitmap preview, Bitmap frames, String[] pictures) {
       this.index = index;
       this.name = name;
       this.language = language;
       this.preview = preview;
+      this.frames = frames;
       this.pictures = pictures;
     }
 
@@ -100,6 +110,8 @@ final class Portraits {
       if (index == MY) {
         // Consent to share a previous picture with a watch face never carries over.
         ed.putString(PERSONAL, LocalHistory.seal(PERSONAL, pictures[0])).remove(SHARE);
+        if (frames != null) ed.putString(PetFrames.KEY, PetFrames.encode(frames));
+        else ed.remove(PetFrames.KEY);
       } else {
         for (int i = 0; i < pictures.length; i++) ed.putString(PACK + (FIRST + i), pictures[i]);
       }
@@ -135,9 +147,10 @@ final class Portraits {
     if (which == -1) {
       byte[] input = block(in, PHOTO_LIMIT);
       Bitmap picture;
+      Bitmap[] frames = new Bitmap[1];
       try {
         if (in.read() != -1) throw new IOException();
-        picture = normalize(input);
+        picture = normalize(input, frames);
       } finally {
         Arrays.fill(input, (byte) 0);
       }
@@ -148,6 +161,7 @@ final class Portraits {
           name,
           language,
           picture,
+          frames[0],
           new String[] {Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)});
     }
 
@@ -167,11 +181,15 @@ final class Portraits {
       pack[i] = Base64.encodeToString(image, Base64.NO_WRAP);
     }
     if (preview == null || in.read() != -1) throw new IOException();
-    return new Offer(FIRST + which, name, language, preview, pack);
+    return new Offer(FIRST + which, name, language, preview, null, pack);
   }
 
-  /** Decode a bounded static frame. ImageDecoder applies EXIF orientation before the crop. */
   static Bitmap normalize(byte[] input) throws IOException {
+    return normalize(input, null);
+  }
+
+  /** Decode once. ImageDecoder applies EXIF orientation before the crop. */
+  private static Bitmap normalize(byte[] input, Bitmap[] frames) throws IOException {
     Bitmap image =
         ImageDecoder.decodeBitmap(
             ImageDecoder.createSource(ByteBuffer.wrap(input)),
@@ -204,6 +222,7 @@ final class Portraits {
       source = h == 2288 ? ink(image, 6) : null;
       if (source == null) source = ink(image, 0);
       if (source == null) throw new IOException();
+      if (frames != null) frames[0] = PetFrames.extract(image);
     }
     boolean transparent = image.hasAlpha() && hasClearCorner(image);
     if (!transparent && w != h) {
@@ -241,18 +260,23 @@ final class Portraits {
   }
 
   private static Rect ink(Bitmap b, int col) {
+    return ink(b, col, 0);
+  }
+
+  static Rect ink(Bitmap b, int col, int band) {
+    int top = band * 208;
     int left = col < 0 ? 0 : col * 192;
     int w = col < 0 ? b.getWidth() : 192, h = col < 0 ? b.getHeight() : 208;
     int[] row = new int[w];
-    Rect area = new Rect(w + left, h, 0, 0);
+    Rect area = new Rect(w + left, top + h, 0, 0);
     for (int y = 0; y < h; y++) {
-      b.getPixels(row, 0, w, left, y, w, 1);
+      b.getPixels(row, 0, w, left, top + y, w, 1);
       for (int x = 0; x < w; x++)
         if (Color.alpha(row[x]) > 8) {
           area.left = Math.min(area.left, x + left);
           area.right = Math.max(area.right, x + left + 1);
-          area.top = Math.min(area.top, y);
-          area.bottom = y + 1;
+          area.top = Math.min(area.top, top + y);
+          area.bottom = top + y + 1;
         }
     }
     return area.width() < 3 || area.height() < 3 ? null : area;

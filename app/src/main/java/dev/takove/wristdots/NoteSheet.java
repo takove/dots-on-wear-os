@@ -311,7 +311,7 @@ final class NoteSheet extends FrameLayout implements NoteAudio.Events {
     setKeepScreenOn(false);
     armWatchdog(90000);
     pet.listening(false, 0);
-    pet.speaking(false);
+    pet.idle();
     time.setTextColor(WHITE);
     time.setText(VoiceClip.time(Math.max(1000, clip.ms())));
     lastTime = -1;
@@ -365,7 +365,7 @@ final class NoteSheet extends FrameLayout implements NoteAudio.Events {
       label.setText(Words.say("Listening", "Escuchando"));
       tint(
           center, R.drawable.ic_stop, DARK, WHITE, Words.say("Stop preview", "Parar vista previa"));
-      pet.speaking(true);
+      pet.playback(0);
       strip.playing(0);
       elapsed(0);
       audio.preview(clip);
@@ -375,6 +375,7 @@ final class NoteSheet extends FrameLayout implements NoteAudio.Events {
   public void progress(int ms) {
     if (stage == PREVIEW && clip != null) {
       elapsed(ms);
+      pet.playback(clip.levelAt(ms));
       strip.playing(ms / (float) Math.max(1, clip.ms()));
     }
   }

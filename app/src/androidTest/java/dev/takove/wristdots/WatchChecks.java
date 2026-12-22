@@ -293,6 +293,7 @@ public class WatchChecks extends Instrumentation {
       waitForIdleSync();
       checks += new CompanionChecks(this).exercise(link);
       checks += new PortraitChecks().run(getTargetContext());
+      checks += new ReactionChecks().run(getTargetContext());
       result.putInt("checks", checks);
       result.putString("screens", "home,reader,review,inbox,detail,saved,settings,keyboard");
       finish(Activity.RESULT_OK, result);

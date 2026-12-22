@@ -95,7 +95,7 @@ function icon(name) {
   );
 }
 const repo = "https://github.com/takove/dots-on-wear-os";
-const version = "0.3.0";
+const version = "0.4.0";
 
 const packaged = document.documentElement.dataset.delivery === "local";
 const guidePath = (path) =>
@@ -119,6 +119,9 @@ const colors = [
 ];
 const assets = Object.fromEntries(
   originals.map((look) => [look, "looks/" + look + ".webp"]),
+);
+const rigs = Object.fromEntries(
+  originals.map((look) => [look, "rigs/rig_" + look + ".webp?v=0.4.0"]),
 );
 const params = new URLSearchParams(location.search);
 const imported = Object.keys(dotSources);
@@ -191,12 +194,13 @@ function choose(i) {
   if (changed) lookButtons();
   else paint();
   updateLink();
-  home();
+  if (state.started != null && !unavailable) live(false);
+  else home();
 }
 function download() {
   if (!personal) return;
   const a = document.createElement("a");
-  a.href = personal.url;
+  a.href = personal.file || personal.url;
   a.download = personal.name;
   document.body.append(a);
   a.click();
@@ -231,10 +235,15 @@ function paint() {
     credit.target = "_blank";
     credit.rel = "noreferrer noopener";
   } else if (index === mine) {
-    note.textContent = t(
-      "Only your crop was saved. Keep it in Downloads.",
-      "Solo se guardó tu recorte. Déjalo en Descargas.",
-    );
+    note.textContent = personal.sheet
+      ? t(
+          "Your pet’s frames are in Downloads. Try a call to see it react.",
+          "Las poses están en Descargas. Prueba una llamada para ver las reacciones.",
+        )
+      : t(
+          "Only your crop was saved. Keep it in Downloads.",
+          "Solo se guardó tu recorte. Déjalo en Descargas.",
+        );
   }
 }
 function lookButtons() {
@@ -304,14 +313,28 @@ function disc(name, text, action, x = 50, color = "") {
   b.title = text;
   return b;
 }
+let reaction;
+function animate(el) {
+  reaction?.close();
+  reaction = WearMotion.mount(
+    el,
+    index,
+    rigs[portraits[index]],
+    index === mine ? personal?.sheet : null,
+    reduce,
+  );
+  return el;
+}
 function mascot(y, width) {
   const el = label("", y, "friend");
   el.style.width = width + "%";
   el.append(art());
   el.setAttribute("aria-hidden", "true");
-  return el;
+  return animate(el);
 }
 function stopTimers() {
+  reaction?.close();
+  reaction = null;
   clearTimeout(state.timer);
   clearInterval(state.interval);
 }
@@ -382,6 +405,7 @@ function home() {
     hero.style.top = (top + size / 2) / 3.96 + "%";
     hero.style.width = hero.style.height = size / 3.96 + "%";
   }
+  animate(hero);
   let first = null;
   hero.onpointerdown = (e) => {
     first = [e.clientX, e.clientY];
@@ -606,8 +630,8 @@ function live(adjusting = false) {
     () => live(adjusting),
     t("Simulated call", "Llamada simulada"),
     t(
-      "Try mute or change the volume.",
-      "Prueba silenciar o cambia el volumen.",
+      "Silent demo. Green is your voice. Purple is your dot.",
+      "Demo sin sonido. Verde cuando hablas tú. Morado cuando habla tu dot.",
     ),
     hang,
     ended,
@@ -617,7 +641,7 @@ function live(adjusting = false) {
   clockLabel.style.left = "35%";
   const hour = label(clock(), 13, "meta");
   hour.style.left = "65%";
-  const dot = mascot(36.3, 39);
+  const dot = mascot(37.2, 37.2);
   const status = label("", 60, "meta");
   const low = t("Lower volume", "Bajar volumen"),
     high = t("Raise volume", "Subir volumen");
@@ -652,13 +676,18 @@ function live(adjusting = false) {
     adjusting ? "lit" : "",
   );
   around("hang", hang, ended, 75, 77.6, "hangup");
-  if (!state.started) state.started = performance.now();
+  const lastAction = performance.now();
+  if (state.started == null) state.started = lastAction;
   const tick = () => {
     const elapsed = Math.floor((performance.now() - state.started) / 1000);
     clockLabel.textContent = pad(Math.max(0, elapsed - 1));
-    const speak = elapsed % 6 >= 4;
-    dot.classList.toggle("hearing", !speak && !muted && elapsed > 0);
-    dot.classList.toggle("talking", speak);
+    const speak = elapsed > 0 && (elapsed - 1) % 6 >= 3;
+    if (!adjusting)
+      reaction.show(
+        elapsed === 0 ? "wait" : speak ? "talk" : muted ? "idle" : "listen",
+      );
+    status.style.color =
+      elapsed === 0 || (!speak && muted) ? "" : speak ? "#c8adff" : "#63edba";
     status.textContent =
       elapsed === 0
         ? t("Connecting…", "Conectando…")
@@ -667,7 +696,8 @@ function live(adjusting = false) {
           : muted
             ? t("Mic muted", "Micrófono apagado")
             : t("Listening", "Escuchando");
-    if (elapsed >= 24) ended();
+    // Leave room to compare characters. Hang up after 90 seconds without interaction.
+    if (performance.now() - lastAction >= 90000) ended();
   };
   tick();
   state.interval = setInterval(tick, 300);
@@ -690,7 +720,7 @@ function ended() {
   around("back", homeLabel(), home, 50, 79);
 }
 
-const pad = (n) => "0:" + String(n).padStart(2, "0");
+const pad = (n) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 const back = () => t("Back", "Volver");
 const discard = () => t("Discard", "Descartar");
 const saveLabel = () => t("Save in demo", "Guardar en la demo");
@@ -752,7 +782,7 @@ function record(local = false) {
   const circle = progress.querySelector("circle");
   const timer = label("0:00", 9.8, "meta ready");
   const dot = mascot(27, 30);
-  dot.classList.add("hearing");
+  reaction.show("listen");
   label(t("Recording", "Grabando"), 49.5, "meta");
   const draw = wave(60.5, 51);
   around("cancel", discard(), home, 25, 77);
@@ -795,6 +825,7 @@ function playView(item, playing, local = false) {
   );
   label(pad(seconds), 9.7, "meta");
   mascot(23, 19);
+  if (playing) reaction.show("talk");
   if (!item && !local && !playing) {
     const title = t("Hear reply", "Oír respuesta");
     const opt = place(
@@ -852,7 +883,8 @@ function sent() {
     "chat",
   );
   const status = label(t("Sending…", "Enviando…"), 21, "meta");
-  mascot(46, 36).classList.add("hearing");
+  mascot(46, 36);
+  reaction.show("wait");
   around("chat", t("See reply", "Ver respuesta"), reply, 50, 76, "blue");
   timeline(
     1700,
@@ -981,6 +1013,13 @@ function reader(item, playing) {
       " · " +
       ["Auto", "ES", "EN"][state.voice],
   );
+  if (playing) {
+    const avatar = mascot(13, 13.5);
+    avatar.style.left = "31%";
+    avatar.classList.add("narrator");
+    title.classList.add("narrating");
+    reaction.show("talk");
+  }
   const body = label("", 41.7, "body");
   const parts = item
     ? [item.text]
@@ -1128,10 +1167,14 @@ function installPrompt(mode, languageChoice) {
         )
       : index === mine
         ? t(
-            "Use only my saved crop " +
+            (personal.sheet
+              ? "Use the pet frames in "
+              : "Use only my saved crop ") +
               personal.name +
               " from Downloads. Ask for its location if needed. Never upload my picture.",
-            "Usa solo mi recorte " +
+            (personal.sheet
+              ? "Usa las poses de mi mascota de "
+              : "Usa solo mi recorte ") +
               personal.name +
               " de Descargas. Pregunta su ubicación si hace falta. No subas mi foto.",
           )
@@ -1224,7 +1267,9 @@ function showGuide(install) {
       element(
         "small",
         "",
-        t("Your watch look", "Diseño para el reloj"),
+        index === mine && personal.sheet
+          ? t("Animated pet", "Mascota animada")
+          : t("Your watch look", "Diseño para el reloj"),
         avatar,
       );
     }
@@ -1504,3 +1549,8 @@ $("own").onclick = () => {
 };
 localize();
 if (deepLink === "mine") studio.show();
+else if (params.get("demo") === "call") {
+  live(false);
+  if (matchMedia("(max-width: 900px)").matches)
+    face.scrollIntoView({ block: "center" });
+}

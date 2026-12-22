@@ -219,6 +219,20 @@ class PortraitTests(unittest.TestCase):
             self.assertEqual(portrait.prepare(args(avatar="-")), WEBP)
             stdin.buffer.read.assert_called_once_with(portrait.IMAGE_MAX + 1)
 
+    def test_pet_status_reports_motion_without_naming_the_source(self):
+        device = watch.Watch(("adb", "-s", "emulator"), 33)
+        status = "watch=false mac=false waiting=false speech=false hasPortrait=true"
+        for suffix, animated in (
+            ("", False),
+            (" hasMotion=true", True),
+            (" hasMotion=false", False),
+        ):
+            with patch.object(watch.Watch, "shell", return_value=status + suffix + " name=private"):
+                result = device.setup_state()
+                self.assertTrue(result["hasPortrait"])
+                self.assertEqual(result["hasMotion"], animated)
+                self.assertNotIn("private", str(result))
+
     def test_one_shot_binary_handoff(self):
         for code in (2, 3, 4):
             device = MagicMock(adb=("adb", "-s", "watch"), app=watch.PKG)

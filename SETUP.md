@@ -2,7 +2,7 @@
 
 [Español](README.es.md#instalación-manual) · [Interactive setup picker](https://takove.github.io/dots-on-wear-os/) · [For Codex](AGENTS.md)
 
-Start on the computer that can reach your watch. Use the [full 0.3.0 kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.3.0/Dots-on-Wear-OS-0.3.0.zip) or the [tagged source](https://github.com/takove/dots-on-wear-os/tree/v0.3.0). The full kit includes both APKs. A source checkout fetches them from the same GitHub release and checks their hashes. Neither path needs Android Studio.
+Start on the computer that can reach your watch. Use the [full 0.4.0 kit](https://github.com/takove/dots-on-wear-os/releases/download/v0.4.0/Dots-on-Wear-OS-0.4.0.zip) or the [tagged source](https://github.com/takove/dots-on-wear-os/tree/v0.4.0). The full kit includes both APKs. A source checkout fetches them from the same GitHub release and checks their hashes. Neither path needs Android Studio.
 
 ## 1. Install once
 
@@ -74,10 +74,16 @@ Open [the picker](https://takove.github.io/dots-on-wear-os/?look=mine) or `Demo.
 | --- | --- |
 | [A Dots portrait](https://takove.github.io/dots-on-wear-os/?look=alfred) | Choose **Dots** and a portrait. The six `--look` values are `felipe`, `blossie`, `iggy`, `todd`, `alfred` and `jojo`. Preview and installation need internet on the computer for these pictures. The watch can switch between them offline. |
 | Your own ChatGPT dot | Open your dot’s profile in ChatGPT. Copy its picture or take a screenshot. Use **My own** to paste, drop or choose it. Zoom in to leave out messages. Try **Remove plain background** if the picture has a solid border. Inspect the crop and choose **Save crop & preview**. |
-| A photo, avatar or exported pet | The editor accepts PNG, JPEG and WebP up to 20 MiB and 60 megapixels. Drag or use arrow keys to position. For transparent pet sheets at 1536 × 1872 or 1536 × 2288, select a still pose. Only the 384 × 384 PNG is saved to Downloads. |
+| A photo, avatar or exported pet | The editor accepts PNG, JPEG and WebP up to 20 MiB and 60 megapixels. Drag or use arrow keys to position. For a photo, save a 384 × 384 crop. For a transparent pet sheet at 1536 × 1872 or 1536 × 2288, preview **Idle**, **Listen**, **Talk** and **Think**. Leave **Keep animation** checked and choose **Save pet & preview**. Uncheck it to save one still. |
 | An active ChatGPT Work pet or local Codex pet | Choose **My own → Use my current pet with Codex**. When your agent has the official pet tools, it can resolve the active pet and use its export if available. Otherwise select a local pet or give it an image. A Work pet is separate from the dot in your ChatGPT conversation. |
 
-Choose **Set up with Codex** and your route. The prompt for a saved crop refers only to its random filename. If you saved it on another device, move just the crop to the computer running setup. For an existing installation use **Just change my picture**. No new Site, extension or chat connection is required.
+Choose **Set up with Codex** and your route. The prompt for a saved PNG refers only to its random filename. If you saved it on another device, move just the PNG to the computer running setup. For an existing installation use **Just change my picture**. No new Site, extension or chat connection is required.
+
+### Try the reactions
+
+[Try a silent call](https://takove.github.io/dots-on-wear-os/?demo=call&look=pip). You can change the character while the preview plays. In the app, a voice note also works offline. The seven WearDots characters blink, lean in and move their mouths during playback. Imported pets use their own poses, so the exact gesture depends on the sheet. Single pictures and the optional Dots collection have moving level bars. The watch face uses a still. Android’s animation setting and your browser’s reduced motion setting are respected.
+
+Version 0.3 saved one pose. Update the app and use **Just change my picture** to import your sheet once more. After confirmation, `python3 setup.py doctor --json` reports `animated_pet` for the stored pet. You can switch to another character without losing the pet.
 
 ### Terminal option
 
@@ -92,7 +98,7 @@ python3 setup.py personalize --pet my-pet --offline
 ```
 
 - Use only one of `--look`, `--avatar` and `--pet` at a time. For example, replace `my-pet` with an ID from `pets`. Local Codex pets live in the `pets` folder inside `CODEX_HOME`, which defaults to `~/.codex`. An agent can pipe one authorized image as binary stdin to `--avatar -`. Do not paste a link or credentials there.
-- Direct file import sends the selected file to the watch for processing. For screenshots with other content, use the editor first. For direct pet sheets, WearDots picks the neutral still when present or the first idle frame. The watch keeps one personal picture, plus any imported Dots collection and all built-in looks.
+- Direct file import sends the selected file to the watch for processing. For screenshots with other content, use the editor first. For direct pet sheets, WearDots keeps four sets of poses and uses the neutral still or first idle frame for the watch face. Single-pose sheets remain still. The watch keeps one personal slot, plus any imported Dots collection and all built-in looks.
 - Check the preview on your watch and tap **Confirm**. Canceling leaves the current picture in place. A picture-only import keeps your name and dictation language. A repeated `start` preserves an existing profile. To replace a picture, use `personalize`. The watch does not sign into ChatGPT or track subsequent avatar changes.
 - Hold the character to open the picker. Tap the top button to change sets. Swipe left or right on the home screen to cycle through all installed pictures. **Settings → Connections → Pictures & pets** lets you remove your picture or the Dots collection.
 - On Wear OS 4+, edit the WearDots face. Under **Look**, select **From app**. Use the crown or bezel on supported watches. If needed, select **WearDots · Portrait** under Complications. Other faces need a photo slot. Personal pictures default to hidden on faces. Use **Pictures & pets → Show on faces** to share the current picture with compatible faces. Replacing it resets this choice.

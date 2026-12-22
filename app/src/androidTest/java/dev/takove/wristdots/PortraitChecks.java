@@ -36,6 +36,25 @@ final class PortraitChecks {
     return out.toByteArray();
   }
 
+  private static byte[] animated(int h) throws IOException {
+    Bitmap b = Bitmap.createBitmap(1536, h, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(b);
+    Paint p = new Paint();
+    int[] colors = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
+    int r = 0;
+    for (int row : new int[] {0, 6, 7, 8}) {
+      p.setColor(colors[r++]);
+      for (int f = 0; f < 6; f++) {
+        int x = f * 192 + f * 7;
+        c.drawRect(x + 16, row * 208 + 8, x + 150, row * 208 + 200, p);
+      }
+    }
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    if (!b.compress(Bitmap.CompressFormat.PNG, 100, out)) throw new IOException();
+    b.recycle();
+    return out.toByteArray();
+  }
+
   private static byte[] wire(int index, String name, String lang, byte[] data) throws Exception {
     ByteArrayOutputStream result = new ByteArrayOutputStream();
     DataOutputStream out = new DataOutputStream(result);
@@ -137,9 +156,54 @@ final class PortraitChecks {
           "Face uses real crop");
       int key = DotStyle.compact(Portraits.MY);
       check(DotStyle.bitmap(c, key).getPixel(188, 188) == Color.MAGENTA, "Custom image loaded");
+      check(!Portraits.animated(c), "Ordinary photo stays still");
+      for (int h : new int[] {1872, 2288}) {
+        Portraits.Offer pet =
+            Portraits.read(new ByteArrayInputStream(wire(-1, "", "", animated(h))), 456);
+        check(
+            pet.frames != null
+                && pet.frames.getWidth() == 6 * PetFrames.SIDE
+                && pet.frames.getHeight() == 4 * PetFrames.SIDE,
+            "Compact pet frames");
+        int n = PetFrames.SIDE;
+        check(
+            pet.frames.getPixel(n / 2, n / 2) == Color.RED
+                && pet.frames.getPixel(n / 2, n + n / 2) == Color.GREEN
+                && pet.frames.getPixel(n / 2, n * 2 + n / 2) == Color.BLUE
+                && pet.frames.getPixel(n / 2, n * 3 + n / 2) == Color.YELLOW,
+            "Idle, listen, talk and wait rows");
+        check(
+            Color.alpha(pet.frames.getPixel(n / 6, n / 2)) > 128
+                && Color.alpha(pet.frames.getPixel(n * 5 + n / 6, n / 2)) == 0,
+            "Offsets preserved");
+        check(!Portraits.animated(c), "Preview is not a commit");
+        pet.save(c);
+        check(!Portraits.visibleOnFace(c), "Keep frames private");
+        String encrypted = prefs.getString(PetFrames.KEY, "");
+        check(
+            Portraits.animated(c) && encrypted.length() > 40 && !encrypted.startsWith("UklGR"),
+            "Only encrypted frames");
+        Bitmap roundtrip = Portraits.frames(c);
+        check(
+            roundtrip != null && Color.blue(roundtrip.getPixel(50, 2 * n + 65)) > 220,
+            "Reopen motion");
+        check(
+            PetFrames.decode(encrypted.substring(0, 40)) == null,
+            "Invalid frames fall back safely");
+        if (h == 1872) {
+          Portraits.remove(c, true);
+          check(
+              !prefs.contains(PetFrames.KEY) && Portraits.frames(c) == null,
+              "Removal clears motion");
+        }
+      }
+      Portraits.shareOnFace(c, true);
       Portraits.Offer next =
           Portraits.read(new ByteArrayInputStream(wire(-1, "", "", image(1536, 2288, true))), 456);
       next.save(c);
+      check(
+          next.frames == null && !prefs.contains(PetFrames.KEY),
+          "Single-pose replacement removes previous motion");
       check(
           !Portraits.visibleOnFace(c) && PortraitComplication.choice(c, false) == 0,
           "Consent resets on replacement");

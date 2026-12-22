@@ -6,7 +6,8 @@ For a normal installation use [the signed kit](SETUP.md). Development uses a sep
 | --- | --- |
 | `app` | Native Wear OS UI, notes, messages, audio, reply checks and complication providers |
 | `face` | Resource-only Watch Face Format v1 face and action shortcuts |
-| `portraits` | Seven original character sets shared by both APKs |
+| `portraits` | Seven still images shared by the app and watch face |
+| `docs/rigs` | Layered character WebPs shared by the app and browser preview |
 | `tools` and `setup.py` | Install, check, configure and pair a watch, prepare a private Site |
 | `relay` | Private Site Worker, database migration, plugin events, optional speech adapter and tests |
 | `mac` | Optional Chrome extension, native messaging host, HTTPS bridge and call routing |
@@ -56,18 +57,25 @@ node tests/solo.cjs
 
 ### Artwork and preview
 
-The checked-in WebP assets are ready to build. Optional regeneration uses `node tools/portraits.cjs` with Sharp 0.34+ available to Node. This rewrites the derived character images and watch-face preview. Open `docs/index.html` to try the demo. It uses local assets, synthetic messages and animation. Its setup picker generates a prompt in the selected language and never provisions an account. Test both languages at phone and desktop sizes, including the no-clipboard fallback.
+The checked-in WebP assets are ready to build. Optional regeneration uses `node tools/portraits.cjs` with Sharp 0.34+ available to Node. This rewrites the derived character images and watch-face preview. Run `node tools/rigs.cjs` for animation layers. Open `docs/index.html` to try the demo. It uses local assets, synthetic messages and animation. Its setup picker generates a prompt in the selected language and never provisions an account. Test both languages at phone and desktop sizes, including the no-clipboard fallback.
 
 ## Portrait import and verification
 
 The release has no OpenAI portrait binaries. Keep [docs/dots.js](docs/dots.js) in JSON-compatible declaration form. The preview, Python allowlist and Android digests use the same order. After changing any entry, check the source, digest and artwork rights. A changed digest must stop import. Keep browser crops and sample sheets outside Git.
 
-The optional editor takes a single image or a transparent 8-column sheet with 192 × 208 cells and 9 or 11 rows. The eleven-row format can provide a neutral pose at column seven of the first row. The browser offers additional poses. The watch extracts a single still and never needs the original filename. To test, use synthetic art and a disposable emulator. Check cancel, confirmation, same-slot replacement, swipe order, removal, the watch face permission and the offline fallback.
+The optional editor takes a single image or a transparent 8-column sheet with 192 × 208 cells and 9 or 11 rows. The eleven-row format can provide a neutral pose at column seven of the first row. The browser offers a still or four sets of poses. The watch stores a still plus a bounded, encrypted 6 × 4 sheet for animation. It never needs the original filename. To test, use synthetic art and a disposable emulator. Check cancel, confirmation, same-slot replacement, swipe order, removal, the watch face permission and the offline fallback.
 
-## Evidence for 0.3.0
+## How the motion works
+
+- `tools/rigs.cjs` draws a body, a moving detail, three eye strips and sixteen mouth shapes per character. The Android renderer reads only the selected 800 × 800 WebP, off the UI thread. `PosePainter` composes it on a 400-unit grid with no per-frame bitmap allocation. `Reaction` sets the posture, eye direction and jaw opening. `docs/motion.js` uses the same geometry with a synthetic envelope. Try `?demo=call&look=pip`.
+- For live calls `SpeechMeter.Output` tracks 20 ms windows of 16 kHz output. The playback cursor includes priming and padding, so queued speech cannot light up the meter early. The reader samples a short window behind its own playback cursor. Note previews reuse the levels recorded by `VoiceClip`. No extra mic session is opened. Facial movement follows loudness. There is no phoneme analysis.
+- `PetFrames` uses zero-based rows 0, 6, 7 and 8 for rest, listening, replying and thinking. Each contributes up to six frames. Missing rows reuse idle, and missing cells hold the previous pose. Shared bounds preserve intentional shifts. A single still stays static. The private complication can use the resting image with explicit permission. The face APK has no animation code.
+- `ReactionChecks` draws every rig with synthetic levels. `CompanionChecks` exercises the call UI with an isolated in-memory model. It never starts the call service. The emulator saves test captures to the debug package’s private files. Check `companion-listen.png`, `companion-muted.png`, `companion-reply.png` and `companion-pause.png`. Run `./tools/check-core.sh` for deterministic volume, silence, stale-signal, timing and motion tests.
+
+## Evidence for 0.4.0
 
 - The installer suite checks source hashes, single-use transfer, hostile filenames, offline choices and repeated previews. Both languages were exercised across the setup choices and dictation preferences.
-- The round emulator suite covers 320, 396 and 450 pixel displays. Portrait checks include both sheet layouts, blank and malformed data, replacement, face consent and encrypted persistence. The Watch Face Format 1 XML was validated, and the face was exercised in the Wear OS emulator’s editor.
+- The round emulator suite covers 320, 396 and 450 pixel displays. Portrait checks include both sheet layouts, blank and malformed data, replacement, face consent and encrypted persistence. The Watch Face Format 1 XML was validated. The always-on design is unchanged from version 0.3.
 - The optional relay, simulated Mac bridge and browser demo tests run independently. Live calls, real account pet export and physical watch performance remain separate checks.
 
 ## Evidence for 0.2.0

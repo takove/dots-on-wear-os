@@ -61,6 +61,11 @@ final class VoiceClip {
     return level;
   }
 
+  float levelAt(int ms) {
+    if (closed || frames == 0 || ms <= 0 || ms >= ms()) return 0;
+    return levels[Math.min(frames - 1, (ms - 1) / 40)];
+  }
+
   float[] bars(int count) {
     float[] bars = new float[count];
     for (int i = 0; i < count; i++) {

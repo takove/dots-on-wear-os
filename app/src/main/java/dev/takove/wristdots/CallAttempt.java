@@ -112,6 +112,10 @@ final class CallAttempt {
     return start < 0 ? 0 : Math.max(0, now - start) / 1000;
   }
 
+  float output(long now) {
+    return voice.output.at(now);
+  }
+
   float level() {
     return voice.level();
   }

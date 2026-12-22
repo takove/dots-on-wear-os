@@ -105,6 +105,7 @@ final class DotStyle {
       };
 
   static synchronized void forgetImports() {
+    PetScene.forget();
     for (int i = ART.length; i < NAME.length; i++) assets.remove(-i);
   }
 

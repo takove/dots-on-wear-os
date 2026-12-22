@@ -1,12 +1,12 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "application": "dev.takove.wristdots",
   "app": {
-    "file": "WearDots-0.3.0.apk",
-    "sha256": "864de0c01b0911b97d9480a947e1c9df88a9531f53fb88794eef8aa1db64c7ea"
+    "file": "WearDots-0.4.0.apk",
+    "sha256": "7a3436346c417f7e3fb611dd1a90e63d37daaba698b28357da801c16aa109546"
   },
   "face": {
-    "file": "WearDots-Face-0.3.0.apk",
-    "sha256": "9023ff83c0315ec088589849738c3c3e656c8a434ece9514c7ff4c093be295be"
+    "file": "WearDots-Face-0.4.0.apk",
+    "sha256": "12e4d1605c213724ced435695129ede68def8bce996ab3d5cc75e2329c7c6159"
   }
 }

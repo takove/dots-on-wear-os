@@ -237,7 +237,7 @@ final class VoiceSheet extends FrameLayout implements RecognitionListener {
     stage = FINISH;
     stop.setEnabled(false);
     stop.setAlpha(.48f);
-    pet.listening(false, 0);
+    pet.waiting();
     words.setText(Words.say("Transcribing…", "Transcribiendo…"));
     words.setTextColor(SOFT);
     level.waiting(true);

@@ -70,6 +70,10 @@ public class CallService extends Service {
     return current == null ? CallAttempt.View.IDLE : current.view();
   }
 
+  static float output(long now) {
+    return current == null ? 0 : current.output(now);
+  }
+
   static float level() {
     return current == null ? 0 : current.level();
   }

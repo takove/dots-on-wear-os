@@ -27,6 +27,7 @@ final class SpokenReply extends FrameLayout {
     setAccessibilityPaneTitle(Words.say("Read reply aloud", "Respuesta en voz alta"));
     PetScene dot = new PetScene(a);
     dot.place(.32f, .33f);
+    dot.waiting();
     addView(dot, new LayoutParams(-1, -1));
     ChatHeading.Dots wait = new ChatHeading.Dots(a);
     status = text(a, Words.say("Sending note…", "Enviando nota…"), 14, WHITE);

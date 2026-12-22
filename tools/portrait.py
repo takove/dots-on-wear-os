@@ -279,7 +279,10 @@ def offer(watch, args, data, wait=90):
             break
         state = status.get("portraitState")
         if state == 2:
-            print("Portrait saved. Hold your character to switch looks.")
+            if data is not None and status.get("hasMotion"):
+                print("Animated pet saved. Try a voice note to see it listen.")
+            else:
+                print("Portrait saved. Hold your character to switch looks.")
             return
         if state == 3:
             raise SetupError("Canceled on the watch. No portrait changed.")

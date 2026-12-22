@@ -2,14 +2,15 @@ plugins { id 'com.android.application' }
 android {
     sourceSets.main.res.srcDir "../portraits/res"
     sourceSets.main.assets.srcDir "../licenses"
+    sourceSets.main.assets.srcDir "../docs/rigs"
     namespace 'dev.takove.wristdots'
     compileSdk 36
     defaultConfig {
         applicationId 'dev.takove.wristdots'
         minSdk 30
         targetSdk 36
-        versionCode 3
-        versionName '0.3.0'
+        versionCode 4
+        versionName '0.4.0'
         testInstrumentationRunner 'dev.takove.wristdots.WatchChecks'
     }
     compileOptions {

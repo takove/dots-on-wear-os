@@ -137,12 +137,23 @@ public final class PortraitActivity extends DialActivity implements PairProvider
                 ? say("Replace?", "¿Reemplazar?")
                 : say("My picture", "Mi imagen")
             : DotStyle.name(offer.index) + say(" + 5 more", " y 5 más");
-    label(title, .115, .53, .102, 14, WHITE);
-    ImageView portrait = new ImageView(this);
-    portrait.setImageBitmap(offer.preview);
-    portrait.setScaleType(ImageView.ScaleType.FIT_CENTER);
-    portrait.setContentDescription(DotStyle.name(offer.index));
-    put(portrait, .5, .356, .432, .355);
+    if (offer.frames != null)
+      title =
+          Portraits.hasMine(this)
+              ? say("Replace with pet?", "¿Usar mascota?")
+              : say("Animated pet", "Mascota animada");
+    label(title, .115, .59, .102, 14, WHITE);
+    if (offer.frames != null) {
+      PetScene pet = new PetScene(this);
+      pet.preview(offer);
+      put(pet, .5, .356, .432, .355);
+    } else {
+      ImageView portrait = new ImageView(this);
+      portrait.setImageBitmap(offer.preview);
+      portrait.setScaleType(ImageView.ScaleType.FIT_CENTER);
+      portrait.setContentDescription(DotStyle.name(offer.index));
+      put(portrait, .5, .356, .432, .355);
+    }
     String text = offer.name.isEmpty() ? Profile.name() : offer.name;
     if (!offer.language.isEmpty())
       text +=

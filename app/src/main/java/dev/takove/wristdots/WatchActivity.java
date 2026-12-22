@@ -434,7 +434,11 @@ public class WatchActivity extends Activity {
     boolean valid = offer != null && offer.canStart();
     int color =
         live
-            ? quiet ? SOFT : call.turn == VoiceTurn.Status.LISTENING ? MINT : LILAC
+            ? call.turn == VoiceTurn.Status.SPEAKING
+                ? PosePainter.PLAYBACK
+                : quiet
+                    ? SOFT
+                    : call.turn == VoiceTurn.Status.LISTENING ? PosePainter.MICROPHONE : LILAC
             : valid && !active && !finished ? MINT : SOFT;
     if (status.getCurrentTextColor() != color) status.setTextColor(color);
     String button =
@@ -452,8 +456,7 @@ public class WatchActivity extends Activity {
             && (active
                 || (awaitingPermission == null
                     && (needsPermissionSettings || !checking && !busyStart))));
-    scene.speaking(call.turn == VoiceTurn.Status.SPEAKING);
-    scene.listening(live && !quiet && call.turn == VoiceTurn.Status.LISTENING, CallService.level());
+    scene.followCall(live, !live && (busyStart || (active && !paused)));
     String code =
         button
             + quiet
